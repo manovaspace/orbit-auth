@@ -132,7 +132,7 @@ func (r *rbac) Check(ctx context.Context, p Principal, permission Permission, re
 		if !ok {
 			continue
 		}
-		if _, ok := permissions[permission]; !ok {
+		if !r.catalog.grantsPermission(permissions, permission) {
 			continue
 		}
 		if assignmentApplies(assignment.Scope, resource.Scopes) {
@@ -175,7 +175,7 @@ func (r *rbac) AllowedScopes(ctx context.Context, p Principal, permission Permis
 		if !ok {
 			continue
 		}
-		if _, ok := permissions[permission]; !ok {
+		if !r.catalog.grantsPermission(permissions, permission) {
 			continue
 		}
 		if assignment.Scope.Type == "" {
@@ -198,6 +198,12 @@ func (r *rbac) AllowedScopes(ctx context.Context, p Principal, permission Permis
 // 045 D7: they must hold every permission of the target role on the target
 // scope or organization-wide. A granter cannot grant across organizations.
 func CanGrant(granter []Assignment, roles []RoleDef, target Assignment) bool {
+	return CanGrantWithCatalog(nil, granter, roles, target)
+}
+
+// CanGrantWithCatalog behaves like CanGrant while resolving one level of
+// catalog permission implications (if catalog is non-nil).
+func CanGrantWithCatalog(catalog *Catalog, granter []Assignment, roles []RoleDef, target Assignment) bool {
 	if target.OrgID == "" {
 		return false
 	}
@@ -217,7 +223,7 @@ func CanGrant(granter []Assignment, roles []RoleDef, target Assignment) bool {
 			if !ok {
 				continue
 			}
-			if _, ok := permissions[permission]; !ok {
+			if !catalog.grantsPermission(permissions, permission) {
 				continue
 			}
 			if assignment.Scope.Type == "" || assignment.Scope == target.Scope {

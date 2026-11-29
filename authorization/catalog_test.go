@@ -60,6 +60,39 @@ func TestNewCatalogRejectsInvalidPermissions(t *testing.T) {
 				{Key: "receipts.read"},
 			},
 		},
+		{
+			name: "invalid implied identifier",
+			perms: []authorization.PermissionSpec{
+				{Key: "receipts.write", Implies: []authorization.Permission{"Receipts.Read"}},
+			},
+		},
+		{
+			name: "unknown implied permission",
+			perms: []authorization.PermissionSpec{
+				{Key: "receipts.write", Implies: []authorization.Permission{"receipts.read"}},
+			},
+		},
+		{
+			name: "self implication cycle",
+			perms: []authorization.PermissionSpec{
+				{Key: "receipts.read", Implies: []authorization.Permission{"receipts.read"}},
+			},
+		},
+		{
+			name: "two-node implication cycle",
+			perms: []authorization.PermissionSpec{
+				{Key: "receipts.read", Implies: []authorization.Permission{"receipts.write"}},
+				{Key: "receipts.write", Implies: []authorization.Permission{"receipts.read"}},
+			},
+		},
+		{
+			name: "three-node implication cycle",
+			perms: []authorization.PermissionSpec{
+				{Key: "a.one", Implies: []authorization.Permission{"a.two"}},
+				{Key: "a.two", Implies: []authorization.Permission{"a.three"}},
+				{Key: "a.three", Implies: []authorization.Permission{"a.one"}},
+			},
+		},
 	}
 
 	for _, test := range tests {

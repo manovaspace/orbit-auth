@@ -479,3 +479,97 @@ func TestCheckConcurrent(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestImpliesOneLevelResolution(t *testing.T) {
+	catalog, err := authorization.NewCatalog(
+		authorization.PermissionSpec{Key: "level.one", Implies: []authorization.Permission{"level.two"}},
+		authorization.PermissionSpec{Key: "level.two", Implies: []authorization.Permission{"level.three"}},
+		authorization.PermissionSpec{Key: "level.three"},
+	)
+	if err != nil {
+		t.Fatalf("NewCatalog() error = %v", err)
+	}
+
+	loc1 := authorization.Scope{Type: "location", ID: "L1"}
+	roles := []authorization.RoleDef{
+		{Key: "top", Permissions: []authorization.Permission{"level.one"}},
+		{Key: "mid", Permissions: []authorization.Permission{"level.two"}},
+		{Key: "leaf", Permissions: []authorization.Permission{"level.three"}},
+	}
+	store := &fakeStore{
+		roles: roles,
+		assignments: []authorization.Assignment{
+			{OrgID: orgID, Subject: subject, RoleKey: "top", Scope: loc1},
+		},
+	}
+	auth := authorization.NewRBAC(catalog, store)
+	principal := authorization.Principal{Subject: subject, OrgID: orgID}
+
+	tests := []struct {
+		name       string
+		permission authorization.Permission
+		resource   authorization.Resource
+		want       bool
+	}{
+		{
+			name:       "direct permission matches",
+			permission: "level.one",
+			resource:   authorization.Resource{OrgID: orgID, Scopes: []authorization.Scope{loc1}},
+			want:       true,
+		},
+		{
+			name:       "one-level implied permission matches",
+			permission: "level.two",
+			resource:   authorization.Resource{OrgID: orgID, Scopes: []authorization.Scope{loc1}},
+			want:       true,
+		},
+		{
+			name:       "two-level transitive permission is not implied",
+			permission: "level.three",
+			resource:   authorization.Resource{OrgID: orgID, Scopes: []authorization.Scope{loc1}},
+			want:       false,
+		},
+		{
+			name:       "implied permission still respects scope",
+			permission: "level.two",
+			resource:   authorization.Resource{OrgID: orgID, Scopes: []authorization.Scope{{Type: "location", ID: "L2"}}},
+			want:       false,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			decision, err := auth.Check(context.Background(), principal, test.permission, test.resource)
+			if err != nil {
+				t.Fatalf("Check() error = %v", err)
+			}
+			if decision.Allowed != test.want {
+				t.Fatalf("Check(%q) allowed = %v, want %v", test.permission, decision.Allowed, test.want)
+			}
+		})
+	}
+
+	all, ids, err := auth.AllowedScopes(context.Background(), principal, "level.two", "location")
+	if err != nil {
+		t.Fatalf("AllowedScopes(level.two) error = %v", err)
+	}
+	if all || !reflect.DeepEqual(ids, []string{"L1"}) {
+		t.Fatalf("AllowedScopes(level.two) = (%v, %v), want (false, [L1])", all, ids)
+	}
+
+	all, ids, err = auth.AllowedScopes(context.Background(), principal, "level.three", "location")
+	if err != nil {
+		t.Fatalf("AllowedScopes(level.three) error = %v", err)
+	}
+	if all || len(ids) != 0 {
+		t.Fatalf("AllowedScopes(level.three) = (%v, %v), want (false, [])", all, ids)
+	}
+
+	granter := []authorization.Assignment{{OrgID: orgID, Subject: "granter", RoleKey: "top", Scope: loc1}}
+	if !authorization.CanGrantWithCatalog(catalog, granter, roles, authorization.Assignment{OrgID: orgID, Subject: "target", RoleKey: "mid", Scope: loc1}) {
+		t.Fatal("CanGrantWithCatalog() = false for directly implied permission")
+	}
+	if authorization.CanGrantWithCatalog(catalog, granter, roles, authorization.Assignment{OrgID: orgID, Subject: "target", RoleKey: "leaf", Scope: loc1}) {
+		t.Fatal("CanGrantWithCatalog() = true for two-level transitive permission")
+	}
+}
