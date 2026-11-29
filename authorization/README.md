@@ -61,8 +61,9 @@ Rules:
 - `ValidateRoles` checks submitted or seeded roles: identifiers use the
   existing lowercase pattern and every referenced permission must be in the
   catalog.
-- `CanGrant` enforces ADR-045 D7. A principal may grant a role only when they
-  hold every permission of that role on the target scope or organization-wide.
+- `CanGrant` / `CanGrantWithCatalog` enforces ADR-045 D7. A principal may grant a role only when they
+  hold every permission of that role (directly or via one-level `Implies` when a catalog is supplied)
+  on the target scope or organization-wide.
 - `AllowedScopes` is the bulk form for list endpoints. It returns
   `all = true` for an organization-wide grant, or the sorted IDs of the
   requested scope type where the permission is held.
