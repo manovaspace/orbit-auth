@@ -30,6 +30,8 @@ github.com/gofiber/utils/v2 v2.6.4 h1:VsC3hEFZXk2JO6I/+FZ1OdZzMX4COPgwwrFaDAey3+
 github.com/gofiber/utils/v2 v2.6.4/go.mod h1:SpYvWEQlYmZzzpuSfQX0gUiPSoxpOKldiEmVDzdl8Ds=
 github.com/golang-jwt/jwt/v5 v5.3.1 h1:kYf81DTWFe7t+1VvL7eS+jKFVWaUnK9cB1qbwn63YCY=
 github.com/golang-jwt/jwt/v5 v5.3.1/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=
+github.com/golang-jwt/jwt/v5 v5.4.0 h1:jJN4zDEjOuLrf58D7fEGYMrWDiGczMt+IavHmCc8lvM=
+github.com/golang-jwt/jwt/v5 v5.4.0/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=
 github.com/golang/protobuf v1.5.4 h1:i7eJL8qZTpSEXOPTxNKhASYpMn+8e5Q6AdndVa1dWek=
 github.com/golang/protobuf v1.5.4/go.mod h1:lnTiLA8Wa4RWRcIUkrtSVa5nRhsEGBg48fD6rSs7xps=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
@@ -54,10 +56,14 @@ github.com/manovaspace/orbit-kit v0.1.0 h1:Gr9qXzVt7Y4Cxe1QyP6sDqbhfb+7gzfp8XZj8
 github.com/manovaspace/orbit-kit v0.1.0/go.mod h1:7Oyc9gzAG/S1bq0AzqrZv1pAon2FR+EcVOOlWJX6vng=
 github.com/manovaspace/orbit-kit v0.1.1 h1:YuBCm/SKrKIyJZ76Qa3AcNVH5ZV+amLJKgAqz8USoms=
 github.com/manovaspace/orbit-kit v0.1.1/go.mod h1:7Oyc9gzAG/S1bq0AzqrZv1pAon2FR+EcVOOlWJX6vng=
+github.com/manovaspace/orbit-kit v0.1.2 h1:OGhDzJKwozAXhGs92xa3pFAADR9VHPkKK5DSHHl/dK0=
+github.com/manovaspace/orbit-kit v0.1.2/go.mod h1:Lbrlj+0UvjBYhqefzptEcONLlsKH0TK9USTJ8qLkGTU=
 github.com/manovaspace/orbit-notifications v0.5.2 h1:+V6K20bSsejIvGqCcfIgJAVUS2U1cOGcYby+Zg9JlyU=
 github.com/manovaspace/orbit-notifications v0.5.2/go.mod h1:9TYjgXmS+MaKjrgUbETUiEkLA7OArWLwxFOW+rFGXsw=
 github.com/manovaspace/orbit-notifications v0.6.0 h1:CHxWbGdUm+VEZsEKCH/tRhIGXk6vAgSo0TkqDiYfNuA=
 github.com/manovaspace/orbit-notifications v0.6.0/go.mod h1:9TYjgXmS+MaKjrgUbETUiEkLA7OArWLwxFOW+rFGXsw=
+github.com/manovaspace/orbit-notifications v0.6.1 h1:FihcKrtQy+vKv1POKCJL0U6sxbawPUP5lTucsjUjXj4=
+github.com/manovaspace/orbit-notifications v0.6.1/go.mod h1:W9h9WkmE4Y4tPOoGqf+c55QAmNvUo2mKxZnWKVaa9bo=
 github.com/mattn/go-colorable v0.1.16 h1:+2YjeAe7xP1OQbZW1jERPWWCDLlNqFNCvjiqGiAt84A=
 github.com/mattn/go-colorable v0.1.16/go.mod h1:6LmQG8QLFO4G5z1gPvYEzlUgJ2wF+stgPZH1UqBm1s8=
 github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
@@ -85,8 +91,12 @@ github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINE
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/pressly/goose/v3 v3.30.1 h1:KO28meBdbAUIdMbTP7bl9dp1FYZGXcYWb2O7miT09lE=
 github.com/pressly/goose/v3 v3.30.1/go.mod h1:CHGwuG2acDerUaXwz2i5T18VSauXpYDiL4WxzDvcOIM=
+github.com/pressly/goose/v3 v3.30.2 h1:BybLz+oUOSFZcyEa5J8Mn8CCafx9/9pG7ga9bAHCgM4=
+github.com/pressly/goose/v3 v3.30.2/go.mod h1:zyvw7RV7IZ56Q7Rh0uk59I45vy/RYbsUnbXZd87kMmk=
 github.com/redis/go-redis/v9 v9.23.0 h1:/TTVdJa8BRNsybwwGGnmiYktHNlUXtbOQxlWpHBPL3s=
 github.com/redis/go-redis/v9 v9.23.0/go.mod h1:EWP2UUk+XDaI1s5nQB5mablZN6vccXlmBQTyfnF87D0=
+github.com/redis/go-redis/v9 v9.24.0 h1:X1AnQHWaSfMeggDQm7UFad1YwJmoZxVm5XkaP0kr6nQ=
+github.com/redis/go-redis/v9 v9.24.0/go.mod h1:ted97kpLnB4S2KJkTkw+7GzRjgkFnU909IIrksu+ut4=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
 github.com/sethvargo/go-retry v0.5.0 h1:JYfFKmVJ8ER06GReN1efzc5cm52BrVsFVzmcHiKJwfY=
