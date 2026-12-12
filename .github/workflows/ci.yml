@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: manovaspace/ci@v1
+      - uses: manovaspace/ci@535bc94db4e0855a1cce99cf1d40f23d471b95fc # Go 1.27.5
         with:
           stack: go
           migrations-glob: "internal/infrastructure/postgres/migrations/*.sql"
