@@ -67,6 +67,7 @@ type GetSignInMethodsResponse struct {
 	EmailVerified  bool          `protobuf:"varint,5,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
 	Mobile         string        `protobuf:"bytes,6,opt,name=mobile,proto3" json:"mobile,omitempty"`
 	MobileVerified bool          `protobuf:"varint,7,opt,name=mobile_verified,json=mobileVerified,proto3" json:"mobile_verified,omitempty"`
+	HasTotp        bool          `protobuf:"varint,8,opt,name=has_totp,json=hasTotp,proto3" json:"has_totp,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -146,6 +147,13 @@ func (x *GetSignInMethodsResponse) GetMobile() string {
 func (x *GetSignInMethodsResponse) GetMobileVerified() bool {
 	if x != nil {
 		return x.MobileVerified
+	}
+	return false
+}
+
+func (x *GetSignInMethodsResponse) GetHasTotp() bool {
+	if x != nil {
+		return x.HasTotp
 	}
 	return false
 }
@@ -672,12 +680,372 @@ func (*RevokeAllSessionsResponse) Descriptor() ([]byte, []int) {
 	return file_auth_v1_account_proto_rawDescGZIP(), []int{12}
 }
 
+type BeginTOTPSetupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BeginTOTPSetupRequest) Reset() {
+	*x = BeginTOTPSetupRequest{}
+	mi := &file_auth_v1_account_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BeginTOTPSetupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BeginTOTPSetupRequest) ProtoMessage() {}
+
+func (x *BeginTOTPSetupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_account_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BeginTOTPSetupRequest.ProtoReflect.Descriptor instead.
+func (*BeginTOTPSetupRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_account_proto_rawDescGZIP(), []int{13}
+}
+
+type BeginTOTPSetupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Secret        string                 `protobuf:"bytes,1,opt,name=secret,proto3" json:"secret,omitempty"`
+	OtpauthUri    string                 `protobuf:"bytes,2,opt,name=otpauth_uri,json=otpauthUri,proto3" json:"otpauth_uri,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BeginTOTPSetupResponse) Reset() {
+	*x = BeginTOTPSetupResponse{}
+	mi := &file_auth_v1_account_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BeginTOTPSetupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BeginTOTPSetupResponse) ProtoMessage() {}
+
+func (x *BeginTOTPSetupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_account_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BeginTOTPSetupResponse.ProtoReflect.Descriptor instead.
+func (*BeginTOTPSetupResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_account_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *BeginTOTPSetupResponse) GetSecret() string {
+	if x != nil {
+		return x.Secret
+	}
+	return ""
+}
+
+func (x *BeginTOTPSetupResponse) GetOtpauthUri() string {
+	if x != nil {
+		return x.OtpauthUri
+	}
+	return ""
+}
+
+type ConfirmTOTPSetupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmTOTPSetupRequest) Reset() {
+	*x = ConfirmTOTPSetupRequest{}
+	mi := &file_auth_v1_account_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmTOTPSetupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmTOTPSetupRequest) ProtoMessage() {}
+
+func (x *ConfirmTOTPSetupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_account_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmTOTPSetupRequest.ProtoReflect.Descriptor instead.
+func (*ConfirmTOTPSetupRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_account_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *ConfirmTOTPSetupRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type ConfirmTOTPSetupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RecoveryCodes []string               `protobuf:"bytes,1,rep,name=recovery_codes,json=recoveryCodes,proto3" json:"recovery_codes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmTOTPSetupResponse) Reset() {
+	*x = ConfirmTOTPSetupResponse{}
+	mi := &file_auth_v1_account_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmTOTPSetupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmTOTPSetupResponse) ProtoMessage() {}
+
+func (x *ConfirmTOTPSetupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_account_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmTOTPSetupResponse.ProtoReflect.Descriptor instead.
+func (*ConfirmTOTPSetupResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_account_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ConfirmTOTPSetupResponse) GetRecoveryCodes() []string {
+	if x != nil {
+		return x.RecoveryCodes
+	}
+	return nil
+}
+
+type DisableTOTPRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisableTOTPRequest) Reset() {
+	*x = DisableTOTPRequest{}
+	mi := &file_auth_v1_account_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisableTOTPRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisableTOTPRequest) ProtoMessage() {}
+
+func (x *DisableTOTPRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_account_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisableTOTPRequest.ProtoReflect.Descriptor instead.
+func (*DisableTOTPRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_account_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *DisableTOTPRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type DisableTOTPResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisableTOTPResponse) Reset() {
+	*x = DisableTOTPResponse{}
+	mi := &file_auth_v1_account_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisableTOTPResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisableTOTPResponse) ProtoMessage() {}
+
+func (x *DisableTOTPResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_account_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisableTOTPResponse.ProtoReflect.Descriptor instead.
+func (*DisableTOTPResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_account_proto_rawDescGZIP(), []int{18}
+}
+
+type VerifyTOTPRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyTOTPRequest) Reset() {
+	*x = VerifyTOTPRequest{}
+	mi := &file_auth_v1_account_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyTOTPRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyTOTPRequest) ProtoMessage() {}
+
+func (x *VerifyTOTPRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_account_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyTOTPRequest.ProtoReflect.Descriptor instead.
+func (*VerifyTOTPRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_account_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *VerifyTOTPRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type VerifyTOTPResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StepUpToken   string                 `protobuf:"bytes,1,opt,name=step_up_token,json=stepUpToken,proto3" json:"step_up_token,omitempty"`
+	ExpiresAt     string                 `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	Method        string                 `protobuf:"bytes,3,opt,name=method,proto3" json:"method,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyTOTPResponse) Reset() {
+	*x = VerifyTOTPResponse{}
+	mi := &file_auth_v1_account_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyTOTPResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyTOTPResponse) ProtoMessage() {}
+
+func (x *VerifyTOTPResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_account_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyTOTPResponse.ProtoReflect.Descriptor instead.
+func (*VerifyTOTPResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_account_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *VerifyTOTPResponse) GetStepUpToken() string {
+	if x != nil {
+		return x.StepUpToken
+	}
+	return ""
+}
+
+func (x *VerifyTOTPResponse) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
+func (x *VerifyTOTPResponse) GetMethod() string {
+	if x != nil {
+		return x.Method
+	}
+	return ""
+}
+
 var File_auth_v1_account_proto protoreflect.FileDescriptor
 
 const file_auth_v1_account_proto_rawDesc = "" +
 	"\n" +
 	"\x15auth/v1/account.proto\x12\aauth.v1\"\x19\n" +
-	"\x17GetSignInMethodsRequest\"\x84\x02\n" +
+	"\x17GetSignInMethodsRequest\"\x9f\x02\n" +
 	"\x18GetSignInMethodsResponse\x12!\n" +
 	"\fhas_password\x18\x01 \x01(\bR\vhasPassword\x12+\n" +
 	"\x06google\x18\x02 \x03(\v2\x13.auth.v1.GoogleLinkR\x06google\x12\x1a\n" +
@@ -685,7 +1053,8 @@ const file_auth_v1_account_proto_rawDesc = "" +
 	"\x05email\x18\x04 \x01(\tR\x05email\x12%\n" +
 	"\x0eemail_verified\x18\x05 \x01(\bR\remailVerified\x12\x16\n" +
 	"\x06mobile\x18\x06 \x01(\tR\x06mobile\x12'\n" +
-	"\x0fmobile_verified\x18\a \x01(\bR\x0emobileVerified\"c\n" +
+	"\x0fmobile_verified\x18\a \x01(\bR\x0emobileVerified\x12\x19\n" +
+	"\bhas_totp\x18\b \x01(\bR\ahasTotp\"c\n" +
 	"\n" +
 	"GoogleLink\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1b\n" +
@@ -712,14 +1081,38 @@ const file_auth_v1_account_proto_rawDesc = "" +
 	"\x14UnlinkGoogleResponse\"?\n" +
 	"\x18RevokeAllSessionsRequest\x12#\n" +
 	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\"\x1b\n" +
-	"\x19RevokeAllSessionsResponse2\x91\x04\n" +
+	"\x19RevokeAllSessionsResponse\"\x17\n" +
+	"\x15BeginTOTPSetupRequest\"Q\n" +
+	"\x16BeginTOTPSetupResponse\x12\x16\n" +
+	"\x06secret\x18\x01 \x01(\tR\x06secret\x12\x1f\n" +
+	"\votpauth_uri\x18\x02 \x01(\tR\n" +
+	"otpauthUri\"-\n" +
+	"\x17ConfirmTOTPSetupRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"A\n" +
+	"\x18ConfirmTOTPSetupResponse\x12%\n" +
+	"\x0erecovery_codes\x18\x01 \x03(\tR\rrecoveryCodes\"(\n" +
+	"\x12DisableTOTPRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"\x15\n" +
+	"\x13DisableTOTPResponse\"'\n" +
+	"\x11VerifyTOTPRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"o\n" +
+	"\x12VerifyTOTPResponse\x12\"\n" +
+	"\rstep_up_token\x18\x01 \x01(\tR\vstepUpToken\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt\x12\x16\n" +
+	"\x06method\x18\x03 \x01(\tR\x06method2\xce\x06\n" +
 	"\x0eAccountService\x12W\n" +
 	"\x10GetSignInMethods\x12 .auth.v1.GetSignInMethodsRequest\x1a!.auth.v1.GetSignInMethodsResponse\x12H\n" +
 	"\vSetPassword\x12\x1b.auth.v1.SetPasswordRequest\x1a\x1c.auth.v1.SetPasswordResponse\x12T\n" +
 	"\x0fStartGoogleLink\x12\x1f.auth.v1.StartGoogleLinkRequest\x1a .auth.v1.StartGoogleLinkResponse\x12]\n" +
 	"\x12CompleteGoogleLink\x12\".auth.v1.CompleteGoogleLinkRequest\x1a#.auth.v1.CompleteGoogleLinkResponse\x12K\n" +
 	"\fUnlinkGoogle\x12\x1c.auth.v1.UnlinkGoogleRequest\x1a\x1d.auth.v1.UnlinkGoogleResponse\x12Z\n" +
-	"\x11RevokeAllSessions\x12!.auth.v1.RevokeAllSessionsRequest\x1a\".auth.v1.RevokeAllSessionsResponseB6Z4github.com/manovaspace/orbit-auth/api/auth/v1;authv1b\x06proto3"
+	"\x11RevokeAllSessions\x12!.auth.v1.RevokeAllSessionsRequest\x1a\".auth.v1.RevokeAllSessionsResponse\x12Q\n" +
+	"\x0eBeginTOTPSetup\x12\x1e.auth.v1.BeginTOTPSetupRequest\x1a\x1f.auth.v1.BeginTOTPSetupResponse\x12W\n" +
+	"\x10ConfirmTOTPSetup\x12 .auth.v1.ConfirmTOTPSetupRequest\x1a!.auth.v1.ConfirmTOTPSetupResponse\x12H\n" +
+	"\vDisableTOTP\x12\x1b.auth.v1.DisableTOTPRequest\x1a\x1c.auth.v1.DisableTOTPResponse\x12E\n" +
+	"\n" +
+	"VerifyTOTP\x12\x1a.auth.v1.VerifyTOTPRequest\x1a\x1b.auth.v1.VerifyTOTPResponseB6Z4github.com/manovaspace/orbit-auth/api/auth/v1;authv1b\x06proto3"
 
 var (
 	file_auth_v1_account_proto_rawDescOnce sync.Once
@@ -733,7 +1126,7 @@ func file_auth_v1_account_proto_rawDescGZIP() []byte {
 	return file_auth_v1_account_proto_rawDescData
 }
 
-var file_auth_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_auth_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_auth_v1_account_proto_goTypes = []any{
 	(*GetSignInMethodsRequest)(nil),    // 0: auth.v1.GetSignInMethodsRequest
 	(*GetSignInMethodsResponse)(nil),   // 1: auth.v1.GetSignInMethodsResponse
@@ -748,6 +1141,14 @@ var file_auth_v1_account_proto_goTypes = []any{
 	(*UnlinkGoogleResponse)(nil),       // 10: auth.v1.UnlinkGoogleResponse
 	(*RevokeAllSessionsRequest)(nil),   // 11: auth.v1.RevokeAllSessionsRequest
 	(*RevokeAllSessionsResponse)(nil),  // 12: auth.v1.RevokeAllSessionsResponse
+	(*BeginTOTPSetupRequest)(nil),      // 13: auth.v1.BeginTOTPSetupRequest
+	(*BeginTOTPSetupResponse)(nil),     // 14: auth.v1.BeginTOTPSetupResponse
+	(*ConfirmTOTPSetupRequest)(nil),    // 15: auth.v1.ConfirmTOTPSetupRequest
+	(*ConfirmTOTPSetupResponse)(nil),   // 16: auth.v1.ConfirmTOTPSetupResponse
+	(*DisableTOTPRequest)(nil),         // 17: auth.v1.DisableTOTPRequest
+	(*DisableTOTPResponse)(nil),        // 18: auth.v1.DisableTOTPResponse
+	(*VerifyTOTPRequest)(nil),          // 19: auth.v1.VerifyTOTPRequest
+	(*VerifyTOTPResponse)(nil),         // 20: auth.v1.VerifyTOTPResponse
 }
 var file_auth_v1_account_proto_depIdxs = []int32{
 	2,  // 0: auth.v1.GetSignInMethodsResponse.google:type_name -> auth.v1.GoogleLink
@@ -757,14 +1158,22 @@ var file_auth_v1_account_proto_depIdxs = []int32{
 	7,  // 4: auth.v1.AccountService.CompleteGoogleLink:input_type -> auth.v1.CompleteGoogleLinkRequest
 	9,  // 5: auth.v1.AccountService.UnlinkGoogle:input_type -> auth.v1.UnlinkGoogleRequest
 	11, // 6: auth.v1.AccountService.RevokeAllSessions:input_type -> auth.v1.RevokeAllSessionsRequest
-	1,  // 7: auth.v1.AccountService.GetSignInMethods:output_type -> auth.v1.GetSignInMethodsResponse
-	4,  // 8: auth.v1.AccountService.SetPassword:output_type -> auth.v1.SetPasswordResponse
-	6,  // 9: auth.v1.AccountService.StartGoogleLink:output_type -> auth.v1.StartGoogleLinkResponse
-	8,  // 10: auth.v1.AccountService.CompleteGoogleLink:output_type -> auth.v1.CompleteGoogleLinkResponse
-	10, // 11: auth.v1.AccountService.UnlinkGoogle:output_type -> auth.v1.UnlinkGoogleResponse
-	12, // 12: auth.v1.AccountService.RevokeAllSessions:output_type -> auth.v1.RevokeAllSessionsResponse
-	7,  // [7:13] is the sub-list for method output_type
-	1,  // [1:7] is the sub-list for method input_type
+	13, // 7: auth.v1.AccountService.BeginTOTPSetup:input_type -> auth.v1.BeginTOTPSetupRequest
+	15, // 8: auth.v1.AccountService.ConfirmTOTPSetup:input_type -> auth.v1.ConfirmTOTPSetupRequest
+	17, // 9: auth.v1.AccountService.DisableTOTP:input_type -> auth.v1.DisableTOTPRequest
+	19, // 10: auth.v1.AccountService.VerifyTOTP:input_type -> auth.v1.VerifyTOTPRequest
+	1,  // 11: auth.v1.AccountService.GetSignInMethods:output_type -> auth.v1.GetSignInMethodsResponse
+	4,  // 12: auth.v1.AccountService.SetPassword:output_type -> auth.v1.SetPasswordResponse
+	6,  // 13: auth.v1.AccountService.StartGoogleLink:output_type -> auth.v1.StartGoogleLinkResponse
+	8,  // 14: auth.v1.AccountService.CompleteGoogleLink:output_type -> auth.v1.CompleteGoogleLinkResponse
+	10, // 15: auth.v1.AccountService.UnlinkGoogle:output_type -> auth.v1.UnlinkGoogleResponse
+	12, // 16: auth.v1.AccountService.RevokeAllSessions:output_type -> auth.v1.RevokeAllSessionsResponse
+	14, // 17: auth.v1.AccountService.BeginTOTPSetup:output_type -> auth.v1.BeginTOTPSetupResponse
+	16, // 18: auth.v1.AccountService.ConfirmTOTPSetup:output_type -> auth.v1.ConfirmTOTPSetupResponse
+	18, // 19: auth.v1.AccountService.DisableTOTP:output_type -> auth.v1.DisableTOTPResponse
+	20, // 20: auth.v1.AccountService.VerifyTOTP:output_type -> auth.v1.VerifyTOTPResponse
+	11, // [11:21] is the sub-list for method output_type
+	1,  // [1:11] is the sub-list for method input_type
 	1,  // [1:1] is the sub-list for extension type_name
 	1,  // [1:1] is the sub-list for extension extendee
 	0,  // [0:1] is the sub-list for field type_name
@@ -781,7 +1190,7 @@ func file_auth_v1_account_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_v1_account_proto_rawDesc), len(file_auth_v1_account_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

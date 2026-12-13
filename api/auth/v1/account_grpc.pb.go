@@ -25,6 +25,10 @@ const (
 	AccountService_CompleteGoogleLink_FullMethodName = "/auth.v1.AccountService/CompleteGoogleLink"
 	AccountService_UnlinkGoogle_FullMethodName       = "/auth.v1.AccountService/UnlinkGoogle"
 	AccountService_RevokeAllSessions_FullMethodName  = "/auth.v1.AccountService/RevokeAllSessions"
+	AccountService_BeginTOTPSetup_FullMethodName     = "/auth.v1.AccountService/BeginTOTPSetup"
+	AccountService_ConfirmTOTPSetup_FullMethodName   = "/auth.v1.AccountService/ConfirmTOTPSetup"
+	AccountService_DisableTOTP_FullMethodName        = "/auth.v1.AccountService/DisableTOTP"
+	AccountService_VerifyTOTP_FullMethodName         = "/auth.v1.AccountService/VerifyTOTP"
 )
 
 // AccountServiceClient is the client API for AccountService service.
@@ -56,6 +60,14 @@ type AccountServiceClient interface {
 	// RevokeAllSessions revokes every refresh token of the account, except the
 	// one named by refresh_token when it is given.
 	RevokeAllSessions(ctx context.Context, in *RevokeAllSessionsRequest, opts ...grpc.CallOption) (*RevokeAllSessionsResponse, error)
+	// BeginTOTPSetup starts TOTP enrollment and returns the base32 secret and otpauth URI.
+	BeginTOTPSetup(ctx context.Context, in *BeginTOTPSetupRequest, opts ...grpc.CallOption) (*BeginTOTPSetupResponse, error)
+	// ConfirmTOTPSetup verifies the initial TOTP code, enables TOTP, and returns recovery codes.
+	ConfirmTOTPSetup(ctx context.Context, in *ConfirmTOTPSetupRequest, opts ...grpc.CallOption) (*ConfirmTOTPSetupResponse, error)
+	// DisableTOTP disables TOTP after verifying a TOTP or recovery code.
+	DisableTOTP(ctx context.Context, in *DisableTOTPRequest, opts ...grpc.CallOption) (*DisableTOTPResponse, error)
+	// VerifyTOTP verifies a TOTP or recovery code and returns a short-lived step-up token.
+	VerifyTOTP(ctx context.Context, in *VerifyTOTPRequest, opts ...grpc.CallOption) (*VerifyTOTPResponse, error)
 }
 
 type accountServiceClient struct {
@@ -126,6 +138,46 @@ func (c *accountServiceClient) RevokeAllSessions(ctx context.Context, in *Revoke
 	return out, nil
 }
 
+func (c *accountServiceClient) BeginTOTPSetup(ctx context.Context, in *BeginTOTPSetupRequest, opts ...grpc.CallOption) (*BeginTOTPSetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BeginTOTPSetupResponse)
+	err := c.cc.Invoke(ctx, AccountService_BeginTOTPSetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountServiceClient) ConfirmTOTPSetup(ctx context.Context, in *ConfirmTOTPSetupRequest, opts ...grpc.CallOption) (*ConfirmTOTPSetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConfirmTOTPSetupResponse)
+	err := c.cc.Invoke(ctx, AccountService_ConfirmTOTPSetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountServiceClient) DisableTOTP(ctx context.Context, in *DisableTOTPRequest, opts ...grpc.CallOption) (*DisableTOTPResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DisableTOTPResponse)
+	err := c.cc.Invoke(ctx, AccountService_DisableTOTP_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountServiceClient) VerifyTOTP(ctx context.Context, in *VerifyTOTPRequest, opts ...grpc.CallOption) (*VerifyTOTPResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VerifyTOTPResponse)
+	err := c.cc.Invoke(ctx, AccountService_VerifyTOTP_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AccountServiceServer is the server API for AccountService service.
 // All implementations must embed UnimplementedAccountServiceServer
 // for forward compatibility.
@@ -155,6 +207,14 @@ type AccountServiceServer interface {
 	// RevokeAllSessions revokes every refresh token of the account, except the
 	// one named by refresh_token when it is given.
 	RevokeAllSessions(context.Context, *RevokeAllSessionsRequest) (*RevokeAllSessionsResponse, error)
+	// BeginTOTPSetup starts TOTP enrollment and returns the base32 secret and otpauth URI.
+	BeginTOTPSetup(context.Context, *BeginTOTPSetupRequest) (*BeginTOTPSetupResponse, error)
+	// ConfirmTOTPSetup verifies the initial TOTP code, enables TOTP, and returns recovery codes.
+	ConfirmTOTPSetup(context.Context, *ConfirmTOTPSetupRequest) (*ConfirmTOTPSetupResponse, error)
+	// DisableTOTP disables TOTP after verifying a TOTP or recovery code.
+	DisableTOTP(context.Context, *DisableTOTPRequest) (*DisableTOTPResponse, error)
+	// VerifyTOTP verifies a TOTP or recovery code and returns a short-lived step-up token.
+	VerifyTOTP(context.Context, *VerifyTOTPRequest) (*VerifyTOTPResponse, error)
 	mustEmbedUnimplementedAccountServiceServer()
 }
 
@@ -182,6 +242,18 @@ func (UnimplementedAccountServiceServer) UnlinkGoogle(context.Context, *UnlinkGo
 }
 func (UnimplementedAccountServiceServer) RevokeAllSessions(context.Context, *RevokeAllSessionsRequest) (*RevokeAllSessionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RevokeAllSessions not implemented")
+}
+func (UnimplementedAccountServiceServer) BeginTOTPSetup(context.Context, *BeginTOTPSetupRequest) (*BeginTOTPSetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BeginTOTPSetup not implemented")
+}
+func (UnimplementedAccountServiceServer) ConfirmTOTPSetup(context.Context, *ConfirmTOTPSetupRequest) (*ConfirmTOTPSetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfirmTOTPSetup not implemented")
+}
+func (UnimplementedAccountServiceServer) DisableTOTP(context.Context, *DisableTOTPRequest) (*DisableTOTPResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DisableTOTP not implemented")
+}
+func (UnimplementedAccountServiceServer) VerifyTOTP(context.Context, *VerifyTOTPRequest) (*VerifyTOTPResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VerifyTOTP not implemented")
 }
 func (UnimplementedAccountServiceServer) mustEmbedUnimplementedAccountServiceServer() {}
 func (UnimplementedAccountServiceServer) testEmbeddedByValue()                        {}
@@ -312,6 +384,78 @@ func _AccountService_RevokeAllSessions_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AccountService_BeginTOTPSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BeginTOTPSetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountServiceServer).BeginTOTPSetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountService_BeginTOTPSetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountServiceServer).BeginTOTPSetup(ctx, req.(*BeginTOTPSetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AccountService_ConfirmTOTPSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfirmTOTPSetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountServiceServer).ConfirmTOTPSetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountService_ConfirmTOTPSetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountServiceServer).ConfirmTOTPSetup(ctx, req.(*ConfirmTOTPSetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AccountService_DisableTOTP_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DisableTOTPRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountServiceServer).DisableTOTP(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountService_DisableTOTP_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountServiceServer).DisableTOTP(ctx, req.(*DisableTOTPRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AccountService_VerifyTOTP_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VerifyTOTPRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountServiceServer).VerifyTOTP(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountService_VerifyTOTP_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountServiceServer).VerifyTOTP(ctx, req.(*VerifyTOTPRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AccountService_ServiceDesc is the grpc.ServiceDesc for AccountService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -342,6 +486,22 @@ var AccountService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RevokeAllSessions",
 			Handler:    _AccountService_RevokeAllSessions_Handler,
+		},
+		{
+			MethodName: "BeginTOTPSetup",
+			Handler:    _AccountService_BeginTOTPSetup_Handler,
+		},
+		{
+			MethodName: "ConfirmTOTPSetup",
+			Handler:    _AccountService_ConfirmTOTPSetup_Handler,
+		},
+		{
+			MethodName: "DisableTOTP",
+			Handler:    _AccountService_DisableTOTP_Handler,
+		},
+		{
+			MethodName: "VerifyTOTP",
+			Handler:    _AccountService_VerifyTOTP_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

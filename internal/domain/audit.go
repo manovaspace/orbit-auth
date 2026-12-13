@@ -32,6 +32,10 @@ const (
 	AuditIdentityUnlinked      = "identity.unlinked"
 	AuditPasswordSet           = "password.set"
 	AuditSessionsRevoked       = "sessions.revoked"
+	AuditTOTPEnabled           = "totp.enabled"
+	AuditTOTPDisabled          = "totp.disabled"
+	AuditTOTPVerified          = "totp.verified"
+	AuditTOTPRecoveryUsed      = "totp.recovery_used"
 )
 
 // AuditActor says who made a change. ID is the user id for a user actor and the

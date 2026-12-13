@@ -55,6 +55,13 @@ func (s *Service) GetSignInMethods(ctx context.Context, userID string) (domain.S
 	if found {
 		methods.Google = &link
 	}
+	if s.totp != nil {
+		cred, ok, err := s.totp.GetCredential(ctx, userID)
+		if err != nil {
+			return domain.SignInMethods{}, err
+		}
+		methods.HasTOTP = ok && cred.EnabledAt != nil
+	}
 	return methods, nil
 }
 

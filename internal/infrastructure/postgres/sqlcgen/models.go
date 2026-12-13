@@ -55,6 +55,23 @@ type IdentityRefreshToken struct {
 	RotatedAt pgtype.Timestamptz
 }
 
+type IdentityTotpCredential struct {
+	UserID           uuid.UUID
+	SecretCiphertext []byte
+	EnabledAt        pgtype.Timestamptz
+	LastUsedStep     *int64
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+}
+
+type IdentityTotpRecoveryCode struct {
+	ID        uuid.UUID
+	UserID    uuid.UUID
+	CodeHash  string
+	UsedAt    pgtype.Timestamptz
+	CreatedAt pgtype.Timestamptz
+}
+
 type IdentityUser struct {
 	ID               uuid.UUID
 	Email            *string

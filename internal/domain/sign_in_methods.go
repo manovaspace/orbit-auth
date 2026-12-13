@@ -28,6 +28,7 @@ type GoogleLink struct {
 // It never carries a password hash, a token or a Google subject.
 type SignInMethods struct {
 	HasPassword    bool
+	HasTOTP        bool
 	Google         *GoogleLink
 	Username       string
 	Email          string

@@ -67,3 +67,8 @@ func (s *Signer) SignAccessToken(subject string, expires time.Time) (string, err
 func (s *Signer) SignAccessTokenWithOrg(subject, orgID string, expires time.Time) (string, error) {
 	return orbittoken.SignAccessTokenWithOrg(s.key, s.keyID, subject, orgID, expires)
 }
+
+// SignStepUpToken signs a short-lived RS256 step-up token for subject.
+func (s *Signer) SignStepUpToken(subject, method string, expires time.Time) (string, error) {
+	return orbittoken.SignStepUpToken(s.key, s.keyID, subject, method, expires)
+}
