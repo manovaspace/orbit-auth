@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0](https://github.com/manovaspace/orbit-auth/compare/v0.13.0...v0.14.0) (2026-12-14)
+
+
+### Features
+
+* **oauth:** add OAuth 2.1 authorization server for delegated MCP clients ([#140](https://github.com/manovaspace/orbit-auth/issues/140)) ([00a49b6](https://github.com/manovaspace/orbit-auth/commit/00a49b6edeb5b177668f521eb9a9c95104831272))
+
 ## [0.13.0](https://github.com/manovaspace/orbit-auth/compare/v0.12.0...v0.13.0) (2026-11-29)
 
 
