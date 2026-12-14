@@ -50,7 +50,11 @@ func TestValidateOAuthScopes(t *testing.T) {
 	if err != nil || len(scopes) != 1 || scopes[0] != OAuthScopeMCPRead {
 		t.Fatalf("empty scopes = %v, %v", scopes, err)
 	}
-	if _, err := ValidateOAuthScopes([]string{"mcp:write"}); !errors.Is(err, ErrOAuthInvalidScope) {
-		t.Fatalf("mcp:write got %v, want ErrOAuthInvalidScope", err)
+	both, err := ValidateOAuthScopes([]string{"mcp:read", "mcp:write", "mcp:read"})
+	if err != nil || len(both) != 2 || both[0] != OAuthScopeMCPRead || both[1] != OAuthScopeMCPWrite {
+		t.Fatalf("both scopes = %v, %v", both, err)
+	}
+	if _, err := ValidateOAuthScopes([]string{"mcp:admin"}); !errors.Is(err, ErrOAuthInvalidScope) {
+		t.Fatalf("mcp:admin got %v, want ErrOAuthInvalidScope", err)
 	}
 }

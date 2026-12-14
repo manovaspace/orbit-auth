@@ -17,6 +17,9 @@ const (
 	// OAuthScopeMCPRead grants v1 read-only MCP access (effective permissions
 	// still come from the product IAM layer).
 	OAuthScopeMCPRead = "mcp:read"
+	// OAuthScopeMCPWrite grants controlled MCP write access (staging drafts
+	// subject to org settings, role permissions, and max_amount limits).
+	OAuthScopeMCPWrite = "mcp:write"
 	// OAuthCodeChallengeS256 is the only supported PKCE code challenge method.
 	OAuthCodeChallengeS256 = "S256"
 	// OAuthCodeTTL is the lifetime of a single-use OAuth 2.1 authorization code.
@@ -171,7 +174,7 @@ func ValidateOAuthResource(raw string) (string, error) {
 	return strings.TrimRight(parsed.String(), "/"), nil
 }
 
-// ValidateOAuthScopes verifies every requested scope is supported by v1 MCP.
+// ValidateOAuthScopes verifies every requested scope is supported by MCP.
 func ValidateOAuthScopes(scopes []string) ([]string, error) {
 	if len(scopes) == 0 {
 		return []string{OAuthScopeMCPRead}, nil
@@ -183,7 +186,7 @@ func ValidateOAuthScopes(scopes []string) ([]string, error) {
 		if trimmed == "" {
 			continue
 		}
-		if trimmed != OAuthScopeMCPRead {
+		if trimmed != OAuthScopeMCPRead && trimmed != OAuthScopeMCPWrite {
 			return nil, ErrOAuthInvalidScope
 		}
 		if _, dup := seen[trimmed]; !dup {
