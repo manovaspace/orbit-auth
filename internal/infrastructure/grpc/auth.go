@@ -139,10 +139,13 @@ const accountServicePrefix = "/auth.v1.AccountService/"
 // own account. They need a verified access token, which supplies the subject.
 // Every other AuthService RPC keeps its unauthenticated contract.
 var authenticatedAuthMethods = map[string]struct{}{
-	"/auth.v1.AuthService/SetUsername":    {},
-	"/auth.v1.AuthService/CreateApiToken": {},
-	"/auth.v1.AuthService/ListApiTokens":  {},
-	"/auth.v1.AuthService/RevokeApiToken": {},
+	"/auth.v1.AuthService/SetUsername":                   {},
+	"/auth.v1.AuthService/CreateApiToken":                {},
+	"/auth.v1.AuthService/ListApiTokens":                 {},
+	"/auth.v1.AuthService/RevokeApiToken":                {},
+	"/auth.v1.OAuthService/CreateOAuthAuthorizationCode": {},
+	"/auth.v1.OAuthService/ListOAuthConnections":         {},
+	"/auth.v1.OAuthService/RevokeOAuthConnection":        {},
 }
 
 // AccessTokenUnaryServerInterceptor verifies the bearer access token on

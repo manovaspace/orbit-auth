@@ -59,7 +59,7 @@ func TestOTPPurposeMigrationAppliesAndRollsBack(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reapply 023 and 024: %v", err)
 	}
-	assertAppliedVersions(t, results, 23, 24)
+	assertAppliedVersions(t, results, 23, 24, 25)
 
 	var purpose string
 	if err := db.Pool.QueryRow(ctx, `SELECT purpose FROM otp_challenges WHERE id = 'e1000000-0000-0000-0000-000000000001'`).Scan(&purpose); err != nil {
@@ -73,8 +73,8 @@ func TestOTPPurposeMigrationAppliesAndRollsBack(t *testing.T) {
 		t.Fatalf("purpose 'other': got %v, want otp_challenges_purpose_chk violation", err)
 	}
 
-	if current, target, err := m.Version(ctx); err != nil || current != 24 || target != 24 {
-		t.Fatalf("version = %d/%d, err=%v, want 24/24", current, target, err)
+	if current, target, err := m.Version(ctx); err != nil || current != 25 || target != 25 {
+		t.Fatalf("version = %d/%d, err=%v, want 25/25", current, target, err)
 	}
-	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
 }

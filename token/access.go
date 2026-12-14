@@ -36,9 +36,51 @@ const (
 // AccessClaims contains the registered claims accepted by Orbit consumers.
 // OrgID is optional. It names the active organization when the user selected
 // one; a token without it remains valid and means "no active organization".
+// ClientID, Scope, and ConnectionID are populated for delegated OAuth 2.1 tokens.
 type AccessClaims struct {
 	jwt.RegisteredClaims
-	OrgID string `json:"org,omitempty"`
+	OrgID        string `json:"org,omitempty"`
+	ClientID     string `json:"client_id,omitempty"`
+	Scope        string `json:"scope,omitempty"`
+	ConnectionID string `json:"conn_id,omitempty"`
+}
+
+// HasAudience reports whether the token's aud claim contains audience.
+func (c AccessClaims) HasAudience(audience string) bool {
+	audience = strings.TrimSpace(audience)
+	if audience == "" {
+		return false
+	}
+	for _, item := range c.Audience {
+		if item == audience {
+			return true
+		}
+	}
+	return false
+}
+
+// HasScope reports whether the space-separated OAuth scope claim contains scope.
+func (c AccessClaims) HasScope(scope string) bool {
+	scope = strings.TrimSpace(scope)
+	if scope == "" {
+		return false
+	}
+	for _, item := range strings.Fields(c.Scope) {
+		if item == scope {
+			return true
+		}
+	}
+	return false
+}
+
+// AccessTokenOptions configures optional claims on a signed Orbit access token.
+type AccessTokenOptions struct {
+	OrgID        string
+	Audience     []string
+	ClientID     string
+	Scope        string
+	ConnectionID string
+	TokenID      string
 }
 
 // OrganizationID parses the optional org claim. It reports ok=false when the
@@ -185,6 +227,12 @@ func SignAccessToken(key *rsa.PrivateKey, keyID, subject string, expires time.Ti
 // optional active-organization claim. A blank orgID omits the claim, matching
 // SignAccessToken. A non-blank orgID must be a UUID.
 func SignAccessTokenWithOrg(key *rsa.PrivateKey, keyID, subject, orgID string, expires time.Time) (string, error) {
+	return SignAccessTokenWithOptions(key, keyID, subject, expires, AccessTokenOptions{OrgID: orgID})
+}
+
+// SignAccessTokenWithOptions signs a short-lived access token carrying optional
+// organization, audience (RFC 8707), client, scope, and connection claims.
+func SignAccessTokenWithOptions(key *rsa.PrivateKey, keyID, subject string, expires time.Time, opts AccessTokenOptions) (string, error) {
 	if key == nil {
 		return "", fmt.Errorf("JWT private key is required")
 	}
@@ -196,7 +244,7 @@ func SignAccessTokenWithOrg(key *rsa.PrivateKey, keyID, subject, orgID string, e
 	if subject == "" {
 		return "", fmt.Errorf("JWT subject is required")
 	}
-	orgID = strings.TrimSpace(orgID)
+	orgID := strings.TrimSpace(opts.OrgID)
 	if orgID != "" {
 		parsed, err := uuid.Parse(orgID)
 		if err != nil {
@@ -204,14 +252,33 @@ func SignAccessTokenWithOrg(key *rsa.PrivateKey, keyID, subject, orgID string, e
 		}
 		orgID = parsed.String()
 	}
+	audience := make([]string, 0, len(opts.Audience))
+	for _, aud := range opts.Audience {
+		if trimmed := strings.TrimSpace(aud); trimmed != "" {
+			audience = append(audience, trimmed)
+		}
+	}
+	connID := strings.TrimSpace(opts.ConnectionID)
+	if connID != "" {
+		parsed, err := uuid.Parse(connID)
+		if err != nil {
+			return "", fmt.Errorf("JWT conn_id claim must be a UUID")
+		}
+		connID = parsed.String()
+	}
 	claims := AccessClaims{
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    Issuer,
 			Subject:   subject,
+			Audience:  audience,
+			ID:        strings.TrimSpace(opts.TokenID),
 			ExpiresAt: jwt.NewNumericDate(expires),
 			IssuedAt:  jwt.NewNumericDate(time.Now().UTC()),
 		},
-		OrgID: orgID,
+		OrgID:        orgID,
+		ClientID:     strings.TrimSpace(opts.ClientID),
+		Scope:        strings.TrimSpace(opts.Scope),
+		ConnectionID: connID,
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
 	token.Header["kid"] = keyID
