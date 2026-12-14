@@ -4,7 +4,7 @@ SET statement_timeout = '60s';
 
 -- OAuth 2.1 Authorization Server tables for delegated third-party clients (MCP).
 -- All tables live in the identity schema introduced by migration 024.
-CREATE TABLE identity.oauth_clients (
+CREATE TABLE IF NOT EXISTS identity.oauth_clients (
     client_id text PRIMARY KEY,
     name text NOT NULL,
     redirect_uris text[] NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE identity.oauth_clients (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE identity.oauth_connections (
+CREATE TABLE IF NOT EXISTS identity.oauth_connections (
     id uuid PRIMARY KEY,
     user_id uuid NOT NULL REFERENCES identity.users(id) ON DELETE CASCADE,
     org_id uuid NOT NULL REFERENCES tenancy.organizations(id) ON DELETE CASCADE,
@@ -37,7 +37,7 @@ CREATE INDEX oauth_connections_org_active_idx
     ON identity.oauth_connections (org_id, created_at DESC)
     WHERE revoked_at IS NULL;
 
-CREATE TABLE identity.oauth_codes (
+CREATE TABLE IF NOT EXISTS identity.oauth_codes (
     id uuid PRIMARY KEY,
     code_hash text NOT NULL UNIQUE,
     connection_id uuid NOT NULL REFERENCES identity.oauth_connections(id) ON DELETE CASCADE,
@@ -57,10 +57,8 @@ CREATE TABLE identity.oauth_codes (
 -- squawk-ignore prefer-robust-stmts -- ADD COLUMN without a default is catalog-only inside goose tx
 ALTER TABLE identity.refresh_tokens ADD COLUMN oauth_connection_id uuid;
 
--- squawk-ignore prefer-robust-stmts -- NOT VALID defers table scan to VALIDATE CONSTRAINT
-ALTER TABLE identity.refresh_tokens
-    ADD CONSTRAINT refresh_tokens_oauth_connection_fkey
-    FOREIGN KEY (oauth_connection_id) REFERENCES identity.oauth_connections(id) ON DELETE CASCADE NOT VALID;
+-- squawk-ignore prefer-robust-stmts -- NOT VALID defers table scan to VALIDATE CONSTRAINT; goose runs inside one transaction
+ALTER TABLE identity.refresh_tokens ADD CONSTRAINT refresh_tokens_oauth_connection_fkey FOREIGN KEY (oauth_connection_id) REFERENCES identity.oauth_connections(id) ON DELETE CASCADE NOT VALID;
 
 -- squawk-ignore prefer-robust-stmts -- validates constraint added above in same goose tx
 ALTER TABLE identity.refresh_tokens VALIDATE CONSTRAINT refresh_tokens_oauth_connection_fkey;
