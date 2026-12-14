@@ -125,8 +125,8 @@ func TestFreshDatabaseAppliesEmbeddedMigrations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(results) != 24 {
-		t.Fatalf("applied %d migrations, want 24", len(results))
+	if len(results) != 25 {
+		t.Fatalf("applied %d migrations, want 25", len(results))
 	}
 	for _, table := range []string{"users", "otp_challenges", "refresh_tokens", "api_tokens", "organizations", "organization_memberships", "organization_invites", "organization_provisions", "outbox_events", "feature_flags", "oauth_sign_in_states", "user_identities", "goose_db_version"} {
 		if !tableExists(t, ctx, db.Pool, schemaOf(table), table) {
@@ -139,8 +139,8 @@ func TestFreshDatabaseAppliesEmbeddedMigrations(t *testing.T) {
 	if !columnExists(t, ctx, db.Pool, schemaOf("organizations"), "organizations", "status") {
 		t.Fatal("organizations.status was not created")
 	}
-	if current, target, err := m.Version(ctx); err != nil || current != 24 || target != 24 {
-		t.Fatalf("version = %d/%d, err=%v, want 24/24", current, target, err)
+	if current, target, err := m.Version(ctx); err != nil || current != 25 || target != 25 {
+		t.Fatalf("version = %d/%d, err=%v, want 25/25", current, target, err)
 	}
 }
 
@@ -170,7 +170,7 @@ func TestAdoptionOnLegacyDatabaseChangesNothing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("adopt legacy database: %v", err)
 	}
-	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
 
 	if after := schemaSnapshot(t, ctx, db.Pool, allSchemas...); after != beforeSchema {
 		t.Fatalf("adoption changed the schema:\nbefore: %s\nafter:  %s", beforeSchema, after)
@@ -181,10 +181,10 @@ func TestAdoptionOnLegacyDatabaseChangesNothing(t *testing.T) {
 	if after := legacySnapshot(t, ctx, db.Pool); after != beforeLegacy {
 		t.Fatalf("adoption changed schema_migrations:\nbefore: %s\nafter:  %s", beforeLegacy, after)
 	}
-	if current, target, err := m.Version(ctx); err != nil || current != 24 || target != 24 {
-		t.Fatalf("version = %d/%d, err=%v, want 24/24", current, target, err)
+	if current, target, err := m.Version(ctx); err != nil || current != 25 || target != 25 {
+		t.Fatalf("version = %d/%d, err=%v, want 25/25", current, target, err)
 	}
-	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
 
 	// A second migrate up must change nothing and run no migration.
 	again, err := m.Up(ctx)
@@ -237,7 +237,7 @@ func TestStatusBeforeUpStillAdopts(t *testing.T) {
 	if after := legacySnapshot(t, ctx, db.Pool); after != beforeLegacy {
 		t.Fatalf("status then up changed schema_migrations")
 	}
-	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
 }
 
 func TestEmailVerifiedBackfillLeavesExistingUsersVerified(t *testing.T) {
@@ -997,7 +997,7 @@ func TestOrganizationStatusMigrationAppliesAndRollsBackCleanly(t *testing.T) {
 	if err != nil {
 		t.Fatalf("apply 014 to 024: %v", err)
 	}
-	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
 	if shapeSnapshot(t, ctx, db.Pool, "tenancy") == beforeShape {
 		t.Fatal("migration 014 left the organization shape unchanged")
 	}
@@ -1092,8 +1092,8 @@ func TestOrganizationStatusMigrationAppliesAndRollsBackCleanly(t *testing.T) {
 		`SELECT status FROM organizations WHERE id = 'a2000000-0000-0000-0000-000000000002'`).Scan(&status); err != nil || status != "active" {
 		t.Fatalf("status after reapplying 014 = %q, %v; want active", status, err)
 	}
-	if current, target, err := m.Version(ctx); err != nil || current != 24 || target != 24 {
-		t.Fatalf("version = %d/%d, err=%v, want 24/24", current, target, err)
+	if current, target, err := m.Version(ctx); err != nil || current != 25 || target != 25 {
+		t.Fatalf("version = %d/%d, err=%v, want 25/25", current, target, err)
 	}
 }
 
@@ -1166,7 +1166,7 @@ func TestAdoptionWithEmptyLegacyHistoryRunsLaterMigrations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("adopt legacy database with empty history: %v", err)
 	}
-	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
 
 	var inIdentity bool
 	if err := db.Pool.QueryRow(ctx, `SELECT to_regclass('identity.users') IS NOT NULL`).Scan(&inIdentity); err != nil {

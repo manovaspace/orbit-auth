@@ -71,7 +71,7 @@ func TestRefreshTokenFamilyMigrationAppliesAndRollsBack(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reapply 022 to 024: %v", err)
 	}
-	assertAppliedVersions(t, results, 22, 23, 24)
+	assertAppliedVersions(t, results, 22, 23, 24, 25)
 
 	var familyID, id string
 	if err := db.Pool.QueryRow(ctx, `SELECT id::text, family_id::text FROM refresh_tokens WHERE token_hash = 'legacy-family-hash'`).Scan(&id, &familyID); err != nil {
@@ -88,8 +88,8 @@ func TestRefreshTokenFamilyMigrationAppliesAndRollsBack(t *testing.T) {
 		t.Fatalf("rotated_at with NULL revoked_at: got %v, want refresh_tokens_rotated_is_revoked_chk", err)
 	}
 
-	if current, target, err := m.Version(ctx); err != nil || current != 24 || target != 24 {
-		t.Fatalf("version = %d/%d, err=%v, want 24/24", current, target, err)
+	if current, target, err := m.Version(ctx); err != nil || current != 25 || target != 25 {
+		t.Fatalf("version = %d/%d, err=%v, want 25/25", current, target, err)
 	}
-	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
 }

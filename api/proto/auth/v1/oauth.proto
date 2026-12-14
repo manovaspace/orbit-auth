@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "github.com/manovaspace/orbit-auth/api/auth/v1;authv1";
+
+// OAuthService provides OAuth 2.1 Authorization Server endpoints for delegated
+// third-party clients (such as MCP clients) scoped to one organization.
+service OAuthService {
+  // ResolveOAuthClient validates client_id, optional redirect_uri, and scopes.
+  rpc ResolveOAuthClient(ResolveOAuthClientRequest) returns (ResolveOAuthClientResponse);
+  // CreateOAuthAuthorizationCode issues a single-use PKCE authorization code
+  // and persists a delegated connection for the verified caller.
+  rpc CreateOAuthAuthorizationCode(CreateOAuthAuthorizationCodeRequest) returns (CreateOAuthAuthorizationCodeResponse);
+  // ExchangeOAuthToken exchanges an authorization code or refresh token for an
+  // audience-bound OAuth access token and rotating refresh token.
+  rpc ExchangeOAuthToken(ExchangeOAuthTokenRequest) returns (ExchangeOAuthTokenResponse);
+  // RevokeOAuthToken revokes an OAuth refresh token and its connection.
+  rpc RevokeOAuthToken(RevokeOAuthTokenRequest) returns (RevokeOAuthTokenResponse);
+  // ListOAuthConnections lists active OAuth connections in an organization.
+  rpc ListOAuthConnections(ListOAuthConnectionsRequest) returns (ListOAuthConnectionsResponse);
+  // RevokeOAuthConnection revokes one OAuth connection in an organization.
+  rpc RevokeOAuthConnection(RevokeOAuthConnectionRequest) returns (RevokeOAuthConnectionResponse);
+  // GetOAuthConnectionStatus checks whether an OAuth connection and its backing
+  // user, org, and membership remain active.
+  rpc GetOAuthConnectionStatus(GetOAuthConnectionStatusRequest) returns (GetOAuthConnectionStatusResponse);
+}
+
+message ResolveOAuthClientRequest {
+  string client_id = 1;
+  string redirect_uri = 2;
+  repeated string scopes = 3;
+}
+
+message ResolveOAuthClientResponse {
+  string client_id = 1;
+  string client_name = 2;
+  repeated string redirect_uris = 3;
+  repeated string scopes = 4;
+  bool is_public = 5;
+  string source = 6;
+}
+
+message CreateOAuthAuthorizationCodeRequest {
+  string org_id = 1;
+  string client_id = 2;
+  string redirect_uri = 3;
+  string resource = 4;
+  repeated string scopes = 5;
+  string code_challenge = 6;
+  string code_challenge_method = 7;
+}
+
+message CreateOAuthAuthorizationCodeResponse {
+  string code = 1;
+  string connection_id = 2;
+  string client_name = 3;
+  repeated string scopes = 4;
+  string expires_at = 5;
+}
+
+message ExchangeOAuthTokenRequest {
+  string grant_type = 1;
+  string code = 2;
+  string redirect_uri = 3;
+  string client_id = 4;
+  string client_secret = 5;
+  string code_verifier = 6;
+  string refresh_token = 7;
+  string resource = 8;
+}
+
+message ExchangeOAuthTokenResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  string token_type = 3;
+  int64 expires_in = 4;
+  string scope = 5;
+  string resource = 6;
+  string connection_id = 7;
+}
+
+message RevokeOAuthTokenRequest {
+  string token = 1;
+  string client_id = 2;
+  string client_secret = 3;
+}
+
+message RevokeOAuthTokenResponse {}
+
+message ListOAuthConnectionsRequest {
+  string org_id = 1;
+  string user_id = 2;
+}
+
+message OAuthConnection {
+  string id = 1;
+  string user_id = 2;
+  string org_id = 3;
+  string client_id = 4;
+  string client_name = 5;
+  string resource = 6;
+  repeated string scopes = 7;
+  string created_at = 8;
+  string last_used_at = 9;
+}
+
+message ListOAuthConnectionsResponse {
+  repeated OAuthConnection connections = 1;
+}
+
+message RevokeOAuthConnectionRequest {
+  string org_id = 1;
+  string connection_id = 2;
+  string reason = 3;
+}
+
+message RevokeOAuthConnectionResponse {}
+
+message GetOAuthConnectionStatusRequest {
+  string connection_id = 1;
+}
+
+message GetOAuthConnectionStatusResponse {
+  bool active = 1;
+  string revoked_reason = 2;
+  string user_id = 3;
+  string org_id = 4;
+  string client_id = 5;
+  string resource = 6;
+  repeated string scopes = 7;
+}

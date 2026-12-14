@@ -22,6 +22,7 @@ import (
 	"github.com/manovaspace/orbit-auth/internal/infrastructure/ids"
 	"github.com/manovaspace/orbit-auth/internal/infrastructure/jwt"
 	"github.com/manovaspace/orbit-auth/internal/infrastructure/notifications"
+	oauthinfra "github.com/manovaspace/orbit-auth/internal/infrastructure/oauth"
 	"github.com/manovaspace/orbit-auth/internal/infrastructure/postgres"
 	"github.com/manovaspace/orbit-auth/internal/infrastructure/postgres/migrations"
 	"github.com/manovaspace/orbit-auth/internal/infrastructure/postgres/searchpath"
@@ -159,6 +160,14 @@ func main() {
 		)
 	}()
 
+	predefinedOAuthClients, err := oauthClientsFromEnv()
+	if err != nil {
+		log.Error("oauth clients config failed", "error", err)
+		os.Exit(1)
+	}
+	oauthCIMD := !strings.EqualFold(envOr("AUTH_OAUTH_CIMD_ENABLED", "true"), "false")
+	oauthClients := oauthinfra.NewClientResolver(predefinedOAuthClients, store, oauthCIMD)
+
 	flags := featureflags.NewFromEnv("orbit-auth", func(msg string, args ...any) {
 		log.Info(msg, args...)
 	})
@@ -201,8 +210,10 @@ func main() {
 		// Google sign-in: nil when off.
 		Google: googleSignIn,
 		// The account owner's sign-in methods are served whether or not Google is on.
-		Account: store,
-		Logger:  func(msg string, args ...any) { log.Info(msg, args...) },
+		Account:      store,
+		OAuth:        store,
+		OAuthClients: oauthClients,
+		Logger:       func(msg string, args ...any) { log.Info(msg, args...) },
 	})
 	if err := svc.SeedDemoUsers(ctx); err != nil {
 		log.Error("demo seed failed", "error", err)
@@ -233,6 +244,7 @@ func main() {
 	authv1.RegisterSignupServiceServer(gs, grpchandlers.NewSignup(svc))
 	authv1.RegisterStaffOrgServiceServer(gs, grpchandlers.NewStaffOrg(svc))
 	authv1.RegisterStaffUserServiceServer(gs, grpchandlers.NewStaffUser(svc))
+	authv1.RegisterOAuthServiceServer(gs, grpchandlers.NewOAuth(svc))
 
 	health := httpapi.New(flagService)
 	healthPort := envOr("HEALTH_PORT", "10011")
@@ -383,6 +395,20 @@ func inviteAcceptHostsFromEnv() []string {
 		}
 	}
 	return hosts
+}
+
+// oauthClientsFromEnv parses AUTH_OAUTH_CLIENTS, a JSON array of predefined
+// OAuth 2.1 clients (e.g. ChatGPT / Gemini web apps). Empty means none.
+func oauthClientsFromEnv() ([]oauthinfra.ClientConfig, error) {
+	raw := strings.TrimSpace(os.Getenv("AUTH_OAUTH_CLIENTS"))
+	if raw == "" {
+		return nil, nil
+	}
+	var clients []oauthinfra.ClientConfig
+	if err := json.Unmarshal([]byte(raw), &clients); err != nil {
+		return nil, err
+	}
+	return clients, nil
 }
 
 // defaultCallingCodeFromEnv reads AUTH_DEFAULT_CALLING_CODE: the country

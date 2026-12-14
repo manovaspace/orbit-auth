@@ -28,7 +28,7 @@ var reservedSlugs = map[string]struct{}{
 	"admin": {}, "administrator": {}, "api": {}, "app": {}, "assets": {}, "auth": {},
 	"billing": {}, "cdn": {}, "console": {}, "dev": {}, "demo": {}, "docs": {}, "falak": {},
 	"git": {}, "handbook": {}, "help": {}, "internal": {}, "login": {}, "logout": {},
-	"mail": {}, "manova": {}, "orbit": {}, "root": {}, "signup": {}, "smtp": {},
+	"mail": {}, "manova": {}, "mcp": {}, "orbit": {}, "root": {}, "signup": {}, "smtp": {},
 	"sta": {}, "staging": {}, "static": {}, "status": {}, "support": {}, "system": {},
 	"test": {}, "www": {},
 }
