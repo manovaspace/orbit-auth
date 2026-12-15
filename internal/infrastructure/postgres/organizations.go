@@ -676,6 +676,12 @@ func revokeOrganizationTokens(ctx context.Context, queries *sqlcgen.Queries, org
 	}); err != nil {
 		return fmt.Errorf("postgres: revoke organization refresh tokens: %w", err)
 	}
+	if _, err := queries.RevokeOrgUserOAuthConnections(ctx, sqlcgen.RevokeOrgUserOAuthConnectionsParams{
+		UserID: userID,
+		OrgID:  orgID,
+	}); err != nil {
+		return fmt.Errorf("postgres: revoke organization oauth connections: %w", err)
+	}
 	return nil
 }
 

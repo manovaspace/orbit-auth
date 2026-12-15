@@ -19,7 +19,7 @@ import (
 // the expected version. Tables are back in public afterwards.
 func rollBackIdentityConstraints(t *testing.T, ctx context.Context, m *Migrator) {
 	t.Helper()
-	for _, want := range []int64{24, 23, 22, 21, 20, 19} {
+	for _, want := range []int64{25, 24, 23, 22, 21, 20, 19} {
 		result, err := m.Down(ctx)
 		if err != nil {
 			t.Fatalf("down %d: %v", want, err)
@@ -103,8 +103,8 @@ func TestIdentityConstraintMigrationsRollBackAndReapply(t *testing.T) {
 	}
 
 	rollBackIdentityConstraints(t, ctx, m)
-	if current, target, err := m.Version(ctx); err != nil || current != 18 || target != 24 {
-		t.Fatalf("version after down = %d/%d, err=%v, want 18/24", current, target, err)
+	if current, target, err := m.Version(ctx); err != nil || current != 18 || target != 26 {
+		t.Fatalf("version after down = %d/%d, err=%v, want 18/26", current, target, err)
 	}
 	if indexExists(t, ctx, db.Pool, db.Schema, "users_email_lower_key") ||
 		indexExists(t, ctx, db.Pool, db.Schema, "refresh_tokens_token_hash_key") ||
@@ -132,7 +132,7 @@ func TestIdentityConstraintMigrationsRollBackAndReapply(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reapply 019 to 024: %v", err)
 	}
-	assertAppliedVersions(t, results, 19, 20, 21, 22, 23, 24)
+	assertAppliedVersions(t, results, 19, 20, 21, 22, 23, 24, 25)
 	if !indexExists(t, ctx, db.Pool, "identity", "users_email_lower_key") ||
 		!indexExists(t, ctx, db.Pool, "identity", "refresh_tokens_token_hash_key") ||
 		indexExists(t, ctx, db.Pool, "identity", "users_mobile_idx") {
@@ -141,10 +141,15 @@ func TestIdentityConstraintMigrationsRollBackAndReapply(t *testing.T) {
 	if !constraintExists(t, ctx, db.Pool, "identity", "api_tokens", "api_tokens_user_id_cascade_fkey") {
 		t.Fatal("reapply did not recreate the api_tokens cascade foreign key")
 	}
-	if current, target, err := m.Version(ctx); err != nil || current != 24 || target != 24 {
-		t.Fatalf("version after reapply = %d/%d, err=%v, want 24/24", current, target, err)
+	if !tableExists(t, ctx, db.Pool, "identity", "oauth_connections") ||
+		!tableExists(t, ctx, db.Pool, "identity", "oauth_codes") ||
+		!tableExists(t, ctx, db.Pool, "identity", "oauth_clients") {
+		t.Fatal("reapply did not restore OAuth tables")
 	}
-	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+	if current, target, err := m.Version(ctx); err != nil || current != 26 || target != 26 {
+		t.Fatalf("version after reapply = %d/%d, err=%v, want 26/26", current, target, err)
+	}
+	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26)
 }
 
 func TestEmailUniquenessIgnoresCaseAndFindUserByEmailMatches(t *testing.T) {

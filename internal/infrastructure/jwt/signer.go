@@ -72,3 +72,15 @@ func (s *Signer) SignAccessTokenWithOrg(subject, orgID string, expires time.Time
 func (s *Signer) SignStepUpToken(subject, method string, expires time.Time) (string, error) {
 	return orbittoken.SignStepUpToken(s.key, s.keyID, subject, method, expires)
 }
+
+// SignOAuthAccessToken signs a delegated OAuth 2.1 access token bound to orgID,
+// audience, clientID, scope, and connectionID.
+func (s *Signer) SignOAuthAccessToken(subject, orgID, clientID, scope, connectionID, audience string, expires time.Time) (string, error) {
+	return orbittoken.SignAccessTokenWithOptions(s.key, s.keyID, subject, expires, orbittoken.AccessTokenOptions{
+		OrgID:        orgID,
+		Audience:     []string{audience},
+		ClientID:     clientID,
+		Scope:        scope,
+		ConnectionID: connectionID,
+	})
+}

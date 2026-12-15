@@ -79,6 +79,9 @@ type Deps struct {
 	StepUpSigner domain.StepUpSigner
 	TOTPIssuer   string
 
+	OAuth        domain.OAuthServerStore
+	OAuthClients domain.OAuthClientResolver
+
 	Logger func(msg string, args ...any)
 }
 
@@ -109,6 +112,8 @@ type Service struct {
 	defaultCallingCode  string
 	google              *GoogleSignIn
 	account             domain.SignInMethodStore
+	oauth               domain.OAuthServerStore
+	oauthClients        domain.OAuthClientResolver
 	logger              func(msg string, args ...any)
 	// dummyHash is compared for password logins with no usable hash.
 	dummyHash    string
@@ -156,6 +161,8 @@ func NewService(deps Deps) *Service {
 		defaultCallingCode:  deps.DefaultCallingCode,
 		google:              deps.Google,
 		account:             deps.Account,
+		oauth:               deps.OAuth,
+		oauthClients:        deps.OAuthClients,
 		dummyHash:           dummyPasswordHash(deps.Hasher),
 		staffUsers:          deps.StaffUsers,
 		totp:                deps.TOTP,

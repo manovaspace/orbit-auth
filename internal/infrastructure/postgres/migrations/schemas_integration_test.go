@@ -37,12 +37,14 @@ var movedTables = []schemaTable{
 // rolls back to an earlier version calls this first.
 func rollBackSchemaMove(t *testing.T, ctx context.Context, m *Migrator) {
 	t.Helper()
-	result, err := m.Down(ctx)
-	if err != nil {
-		t.Fatalf("down 024: %v", err)
-	}
-	if result.Source.Version != 24 {
-		t.Fatalf("rolled back version %d, want 24", result.Source.Version)
+	for _, want := range []int64{25, 24} {
+		result, err := m.Down(ctx)
+		if err != nil {
+			t.Fatalf("down %d: %v", want, err)
+		}
+		if result.Source.Version != want {
+			t.Fatalf("rolled back version %d, want %d", result.Source.Version, want)
+		}
 	}
 }
 
@@ -151,7 +153,7 @@ func TestSchemaMigrationMovesTablesAndRollsBack(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reapply 024: %v", err)
 	}
-	assertAppliedVersions(t, results, 24)
+	assertAppliedVersions(t, results, 24, 25)
 	assertLocations(t, ctx, db.Pool, true)
 	assertNoOtherPublicTables(t, ctx, db.Pool)
 	var email string
@@ -183,8 +185,8 @@ func TestSchemaMigrationMovesTablesAndRollsBack(t *testing.T) {
 	if email != "before-024@example.com" {
 		t.Fatalf("email after second up = %q, want before-024@example.com", email)
 	}
-	if current, target, err := m.Version(ctx); err != nil || current != 24 || target != 24 {
-		t.Fatalf("version = %d/%d, err=%v, want 24/24", current, target, err)
+	if current, target, err := m.Version(ctx); err != nil || current != 26 || target != 26 {
+		t.Fatalf("version = %d/%d, err=%v, want 26/26", current, target, err)
 	}
-	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26)
 }

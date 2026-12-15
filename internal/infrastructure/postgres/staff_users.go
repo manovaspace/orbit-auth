@@ -146,6 +146,9 @@ func (s *Store) DisableUser(ctx context.Context, userID string, by domain.StaffA
 	if _, err := queries.RevokeUserRefreshTokens(ctx, id); err != nil {
 		return false, fmt.Errorf("postgres: revoke user refresh tokens: %w", err)
 	}
+	if _, err := queries.RevokeUserOAuthConnections(ctx, id); err != nil {
+		return false, fmt.Errorf("postgres: revoke user oauth connections: %w", err)
+	}
 	if err := writeAudit(ctx, queries, domain.AuditEntry{
 		Action:        domain.AuditUserDisabled,
 		Actor:         domain.StaffAuditActor(by),

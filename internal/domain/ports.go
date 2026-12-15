@@ -281,10 +281,11 @@ type IDGenerator interface {
 }
 
 // TokenSigner signs an RS256 access token for subject, optionally carrying an
-// active organization claim.
+// active organization claim or OAuth 2.1 delegation claims.
 type TokenSigner interface {
 	SignAccessToken(subject string, expires time.Time) (string, error)
 	SignAccessTokenWithOrg(subject, orgID string, expires time.Time) (string, error)
+	SignOAuthAccessToken(subject, orgID, clientID, scope, connectionID, audience string, expires time.Time) (string, error)
 }
 
 // Hasher hashes and verifies passwords and API-token secrets. The production

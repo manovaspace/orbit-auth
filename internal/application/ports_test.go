@@ -23,6 +23,10 @@ func (testSigner) SignAccessTokenWithOrg(subject, orgID string, _ time.Time) (st
 	return "signed-access-token-for-" + subject + "-org-" + orgID, nil
 }
 
+func (testSigner) SignOAuthAccessToken(subject, orgID, clientID, scope, connectionID, audience string, _ time.Time) (string, error) {
+	return fmt.Sprintf("oauth-%s-%s-%s-%s-%s-%s", subject, orgID, clientID, scope, connectionID, audience), nil
+}
+
 // testHasher mirrors the production bcrypt adapter so password-login tests run
 // the same comparison path.
 type testHasher struct{}

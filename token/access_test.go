@@ -237,3 +237,33 @@ func TestPlainHTTPAllowed(t *testing.T) {
 		}
 	}
 }
+
+func TestSignAndParseAccessTokenWithOptions(t *testing.T) {
+	key := generateTestKey(t)
+	orgID := uuid.NewString()
+	connID := uuid.NewString()
+	raw, err := SignAccessTokenWithOptions(key, "key-1", "user-1", time.Now().Add(time.Minute), AccessTokenOptions{
+		OrgID:        orgID,
+		Audience:     []string{"https://mcp.falak.demo.manova.space"},
+		ClientID:     "chatgpt",
+		Scope:        "mcp:read",
+		ConnectionID: connID,
+		TokenID:      "tok-1",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	claims, err := ParseAccessToken(raw, KeySet{"key-1": &key.PublicKey})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !claims.HasAudience("https://mcp.falak.demo.manova.space") || claims.HasAudience("https://api.falak.demo.manova.space") {
+		t.Fatalf("unexpected audience claims: %v", claims.Audience)
+	}
+	if !claims.HasScope("mcp:read") || claims.HasScope("mcp:write") {
+		t.Fatalf("unexpected scope claim: %q", claims.Scope)
+	}
+	if claims.ClientID != "chatgpt" || claims.ConnectionID != connID || claims.ID != "tok-1" || claims.OrgID != orgID {
+		t.Fatalf("unexpected claims: %+v", claims)
+	}
+}

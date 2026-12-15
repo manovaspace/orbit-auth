@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0](https://github.com/manovaspace/orbit-auth/compare/v0.14.0...v0.15.0) (2026-12-14)
+
+
+### Features
+
+* **oauth:** add mcp:write OAuth scope support ([#142](https://github.com/manovaspace/orbit-auth/issues/142)) ([affcfde](https://github.com/manovaspace/orbit-auth/commit/affcfdec1cef43f5049cec57a5d8a5090e410758))
+* **setup:** add orbit.yaml and .env.schema.yaml manifests ([#144](https://github.com/manovaspace/orbit-auth/issues/144)) ([7d699e0](https://github.com/manovaspace/orbit-auth/commit/7d699e090c6f5de8888a0993659a163206baaad3))
+
+## [0.14.0](https://github.com/manovaspace/orbit-auth/compare/v0.13.0...v0.14.0) (2026-12-14)
+
+
+### Features
+
+* **oauth:** add OAuth 2.1 authorization server for delegated MCP clients ([#140](https://github.com/manovaspace/orbit-auth/issues/140)) ([00a49b6](https://github.com/manovaspace/orbit-auth/commit/00a49b6edeb5b177668f521eb9a9c95104831272))
+
 ## [0.13.0](https://github.com/manovaspace/orbit-auth/compare/v0.12.0...v0.13.0) (2026-11-29)
 
 

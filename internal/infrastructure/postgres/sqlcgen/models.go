@@ -21,6 +21,47 @@ type IdentityApiToken struct {
 	CreatedAt pgtype.Timestamptz
 }
 
+type IdentityOauthClient struct {
+	ClientID         string
+	Name             string
+	RedirectUris     []string
+	ClientSecretHash *string
+	Active           bool
+	CreatedAt        pgtype.Timestamptz
+}
+
+type IdentityOauthCode struct {
+	ID                  uuid.UUID
+	CodeHash            string
+	ConnectionID        uuid.UUID
+	UserID              uuid.UUID
+	OrgID               uuid.UUID
+	ClientID            string
+	RedirectUri         string
+	Resource            string
+	Scopes              []string
+	CodeChallenge       string
+	CodeChallengeMethod string
+	ExpiresAt           pgtype.Timestamptz
+	ConsumedAt          pgtype.Timestamptz
+	CreatedAt           pgtype.Timestamptz
+}
+
+type IdentityOauthConnection struct {
+	ID            uuid.UUID
+	UserID        uuid.UUID
+	OrgID         uuid.UUID
+	ClientID      string
+	ClientName    string
+	Resource      string
+	Scopes        []string
+	CreatedAt     pgtype.Timestamptz
+	LastUsedAt    pgtype.Timestamptz
+	RevokedAt     pgtype.Timestamptz
+	RevokedBy     pgtype.UUID
+	RevokedReason string
+}
+
 type IdentityOauthSignInState struct {
 	StateHash   string
 	RedirectUri string
@@ -44,15 +85,16 @@ type IdentityOtpChallenge struct {
 }
 
 type IdentityRefreshToken struct {
-	ID        uuid.UUID
-	UserID    uuid.UUID
-	TokenHash string
-	ExpiresAt pgtype.Timestamptz
-	RevokedAt pgtype.Timestamptz
-	CreatedAt pgtype.Timestamptz
-	OrgID     pgtype.UUID
-	FamilyID  uuid.UUID
-	RotatedAt pgtype.Timestamptz
+	ID                uuid.UUID
+	UserID            uuid.UUID
+	TokenHash         string
+	ExpiresAt         pgtype.Timestamptz
+	RevokedAt         pgtype.Timestamptz
+	CreatedAt         pgtype.Timestamptz
+	OrgID             pgtype.UUID
+	FamilyID          uuid.UUID
+	RotatedAt         pgtype.Timestamptz
+	OauthConnectionID pgtype.UUID
 }
 
 type IdentityTotpCredential struct {
