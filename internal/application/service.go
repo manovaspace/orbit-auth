@@ -73,6 +73,12 @@ type Deps struct {
 	// the password and the sessions. It is needed whether or not Google is on.
 	Account domain.SignInMethodStore
 
+	TOTP         domain.TOTPStore
+	TOTPCipher   domain.TOTPCipher
+	TOTPGen      domain.TOTPGenerator
+	StepUpSigner domain.StepUpSigner
+	TOTPIssuer   string
+
 	OAuth        domain.OAuthServerStore
 	OAuthClients domain.OAuthClientResolver
 
@@ -110,8 +116,13 @@ type Service struct {
 	oauthClients        domain.OAuthClientResolver
 	logger              func(msg string, args ...any)
 	// dummyHash is compared for password logins with no usable hash.
-	dummyHash  string
-	staffUsers domain.StaffUserStore
+	dummyHash    string
+	staffUsers   domain.StaffUserStore
+	totp         domain.TOTPStore
+	totpCipher   domain.TOTPCipher
+	totpGen      domain.TOTPGenerator
+	stepUpSigner domain.StepUpSigner
+	totpIssuer   string
 }
 
 // NewService builds the service from its ports.
@@ -119,6 +130,10 @@ func NewService(deps Deps) *Service {
 	logger := deps.Logger
 	if logger == nil {
 		logger = func(string, ...any) {}
+	}
+	totpIssuer := strings.TrimSpace(deps.TOTPIssuer)
+	if totpIssuer == "" {
+		totpIssuer = "Manova"
 	}
 	return &Service{
 		otp:                 deps.OTP,
@@ -150,6 +165,11 @@ func NewService(deps Deps) *Service {
 		oauthClients:        deps.OAuthClients,
 		dummyHash:           dummyPasswordHash(deps.Hasher),
 		staffUsers:          deps.StaffUsers,
+		totp:                deps.TOTP,
+		totpCipher:          deps.TOTPCipher,
+		totpGen:             deps.TOTPGen,
+		stepUpSigner:        deps.StepUpSigner,
+		totpIssuer:          totpIssuer,
 		logger:              logger,
 	}
 }

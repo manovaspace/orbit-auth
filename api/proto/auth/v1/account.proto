@@ -29,6 +29,14 @@ service AccountService {
   // RevokeAllSessions revokes every refresh token of the account, except the
   // one named by refresh_token when it is given.
   rpc RevokeAllSessions(RevokeAllSessionsRequest) returns (RevokeAllSessionsResponse);
+  // BeginTOTPSetup starts TOTP enrollment and returns the base32 secret and otpauth URI.
+  rpc BeginTOTPSetup(BeginTOTPSetupRequest) returns (BeginTOTPSetupResponse);
+  // ConfirmTOTPSetup verifies the initial TOTP code, enables TOTP, and returns recovery codes.
+  rpc ConfirmTOTPSetup(ConfirmTOTPSetupRequest) returns (ConfirmTOTPSetupResponse);
+  // DisableTOTP disables TOTP after verifying a TOTP or recovery code.
+  rpc DisableTOTP(DisableTOTPRequest) returns (DisableTOTPResponse);
+  // VerifyTOTP verifies a TOTP or recovery code and returns a short-lived step-up token.
+  rpc VerifyTOTP(VerifyTOTPRequest) returns (VerifyTOTPResponse);
 }
 
 message GetSignInMethodsRequest {}
@@ -42,6 +50,7 @@ message GetSignInMethodsResponse {
   bool email_verified = 5;
   string mobile = 6;
   bool mobile_verified = 7;
+  bool has_totp = 8;
 }
 
 message GoogleLink {
@@ -93,3 +102,34 @@ message RevokeAllSessionsRequest {
 }
 
 message RevokeAllSessionsResponse {}
+
+message BeginTOTPSetupRequest {}
+
+message BeginTOTPSetupResponse {
+  string secret = 1;
+  string otpauth_uri = 2;
+}
+
+message ConfirmTOTPSetupRequest {
+  string code = 1;
+}
+
+message ConfirmTOTPSetupResponse {
+  repeated string recovery_codes = 1;
+}
+
+message DisableTOTPRequest {
+  string code = 1;
+}
+
+message DisableTOTPResponse {}
+
+message VerifyTOTPRequest {
+  string code = 1;
+}
+
+message VerifyTOTPResponse {
+  string step_up_token = 1;
+  string expires_at = 2;
+  string method = 3;
+}

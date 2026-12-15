@@ -50,6 +50,26 @@ func (f *fakeAccountService) RevokeAllSessions(_ context.Context, userID, _ stri
 	return f.err
 }
 
+func (f *fakeAccountService) BeginTOTPSetup(_ context.Context, userID string) (domain.TOTPSetup, error) {
+	f.caller, f.calls = userID, f.calls+1
+	return domain.TOTPSetup{Secret: "SECRET", OTPAuthURI: "otpauth://totp/Manova:u1"}, f.err
+}
+
+func (f *fakeAccountService) ConfirmTOTPSetup(_ context.Context, userID, _ string) ([]string, error) {
+	f.caller, f.calls = userID, f.calls+1
+	return []string{"AAAA-BBBB"}, f.err
+}
+
+func (f *fakeAccountService) DisableTOTP(_ context.Context, userID, _ string) error {
+	f.caller, f.calls = userID, f.calls+1
+	return f.err
+}
+
+func (f *fakeAccountService) VerifyTOTP(_ context.Context, userID, _ string) (domain.StepUpVerification, error) {
+	f.caller, f.calls = userID, f.calls+1
+	return domain.StepUpVerification{StepUpToken: "tok", Method: "totp"}, f.err
+}
+
 // The caller is the verified token subject. A request has no field that
 // names another account, and the handler passes the subject to the service.
 func TestAccountHandlersActOnTheTokenSubject(t *testing.T) {

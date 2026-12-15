@@ -2,8 +2,12 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net"
 	"os"
 	"strings"
@@ -171,6 +175,11 @@ func main() {
 	flags := featureflags.NewFromEnv("orbit-auth", func(msg string, args ...any) {
 		log.Info(msg, args...)
 	})
+	totpCipher, err := totpCipherFromEnv(log)
+	if err != nil {
+		log.Error("totp cipher config failed", "error", err)
+		os.Exit(1)
+	}
 	hasher := credentials.NewHasher()
 	svc := application.NewService(application.Deps{
 		OTP:        store,
@@ -211,6 +220,11 @@ func main() {
 		Google: googleSignIn,
 		// The account owner's sign-in methods are served whether or not Google is on.
 		Account:      store,
+		TOTP:         store,
+		TOTPCipher:   totpCipher,
+		TOTPGen:      credentials.NewTOTPCodes(),
+		StepUpSigner: signer,
+		TOTPIssuer:   envOr("AUTH_TOTP_ISSUER", "Manova"),
 		OAuth:        store,
 		OAuthClients: oauthClients,
 		Logger:       func(msg string, args ...any) { log.Info(msg, args...) },
@@ -516,4 +530,32 @@ func envOr(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+func totpCipherFromEnv(log *slog.Logger) (*credentials.AESGCMTOTPCipher, error) {
+	raw := strings.TrimSpace(os.Getenv("AUTH_TOTP_ENCRYPTION_KEY"))
+	if raw == "" {
+		env := strings.ToLower(strings.TrimSpace(os.Getenv("DEPLOYMENT_ENVIRONMENT")))
+		if env == "dev" || env == "local" || env == "test" {
+			sum := sha256.Sum256([]byte("orbit-auth-dev-totp-key"))
+			return credentials.NewAESGCMTOTPCipher(sum[:])
+		}
+		log.Info("totp disabled", "reason", "AUTH_TOTP_ENCRYPTION_KEY is empty")
+		return nil, nil
+	}
+	var key []byte
+	if len(raw) == 64 {
+		decoded, err := hex.DecodeString(raw)
+		if err != nil {
+			return nil, fmt.Errorf("decode AUTH_TOTP_ENCRYPTION_KEY hex: %w", err)
+		}
+		key = decoded
+	} else {
+		decoded, err := base64.StdEncoding.DecodeString(raw)
+		if err != nil {
+			return nil, fmt.Errorf("decode AUTH_TOTP_ENCRYPTION_KEY base64: %w", err)
+		}
+		key = decoded
+	}
+	return credentials.NewAESGCMTOTPCipher(key)
 }

@@ -73,8 +73,8 @@ func TestOTPPurposeMigrationAppliesAndRollsBack(t *testing.T) {
 		t.Fatalf("purpose 'other': got %v, want otp_challenges_purpose_chk violation", err)
 	}
 
-	if current, target, err := m.Version(ctx); err != nil || current != 25 || target != 25 {
-		t.Fatalf("version = %d/%d, err=%v, want 25/25", current, target, err)
+	if current, target, err := m.Version(ctx); err != nil || current != 26 || target != 26 {
+		t.Fatalf("version = %d/%d, err=%v, want 26/26", current, target, err)
 	}
-	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
+	assertGooseRows(t, ctx, db.Pool, db.Schema, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26)
 }
