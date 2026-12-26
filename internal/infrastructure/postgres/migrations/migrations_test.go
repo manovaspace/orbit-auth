@@ -125,8 +125,8 @@ func TestFreshDatabaseAppliesEmbeddedMigrations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(results) != 25 {
-		t.Fatalf("applied %d migrations, want 25", len(results))
+	if len(results) != 26 {
+		t.Fatalf("applied %d migrations, want 26", len(results))
 	}
 	for _, table := range []string{"users", "otp_challenges", "refresh_tokens", "api_tokens", "organizations", "organization_memberships", "organization_invites", "organization_provisions", "outbox_events", "feature_flags", "oauth_sign_in_states", "user_identities", "goose_db_version"} {
 		if !tableExists(t, ctx, db.Pool, schemaOf(table), table) {
@@ -170,7 +170,7 @@ func TestAdoptionOnLegacyDatabaseChangesNothing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("adopt legacy database: %v", err)
 	}
-	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
+	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26)
 
 	if after := schemaSnapshot(t, ctx, db.Pool, allSchemas...); after != beforeSchema {
 		t.Fatalf("adoption changed the schema:\nbefore: %s\nafter:  %s", beforeSchema, after)
@@ -997,7 +997,7 @@ func TestOrganizationStatusMigrationAppliesAndRollsBackCleanly(t *testing.T) {
 	if err != nil {
 		t.Fatalf("apply 014 to 024: %v", err)
 	}
-	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
+	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26)
 	if shapeSnapshot(t, ctx, db.Pool, "tenancy") == beforeShape {
 		t.Fatal("migration 014 left the organization shape unchanged")
 	}
@@ -1166,7 +1166,7 @@ func TestAdoptionWithEmptyLegacyHistoryRunsLaterMigrations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("adopt legacy database with empty history: %v", err)
 	}
-	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
+	assertAppliedVersions(t, results, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26)
 
 	var inIdentity bool
 	if err := db.Pool.QueryRow(ctx, `SELECT to_regclass('identity.users') IS NOT NULL`).Scan(&inIdentity); err != nil {

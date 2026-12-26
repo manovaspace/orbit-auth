@@ -71,7 +71,7 @@ func TestRefreshTokenFamilyMigrationAppliesAndRollsBack(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reapply 022 to 024: %v", err)
 	}
-	assertAppliedVersions(t, results, 22, 23, 24, 25)
+	assertAppliedVersions(t, results, 22, 23, 24, 25, 26)
 
 	var familyID, id string
 	if err := db.Pool.QueryRow(ctx, `SELECT id::text, family_id::text FROM refresh_tokens WHERE token_hash = 'legacy-family-hash'`).Scan(&id, &familyID); err != nil {

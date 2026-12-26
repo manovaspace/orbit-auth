@@ -37,7 +37,7 @@ var movedTables = []schemaTable{
 // rolls back to an earlier version calls this first.
 func rollBackSchemaMove(t *testing.T, ctx context.Context, m *Migrator) {
 	t.Helper()
-	for _, want := range []int64{25, 24} {
+	for _, want := range []int64{26, 25, 24} {
 		result, err := m.Down(ctx)
 		if err != nil {
 			t.Fatalf("down %d: %v", want, err)
@@ -153,7 +153,7 @@ func TestSchemaMigrationMovesTablesAndRollsBack(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reapply 024: %v", err)
 	}
-	assertAppliedVersions(t, results, 24, 25)
+	assertAppliedVersions(t, results, 24, 25, 26)
 	assertLocations(t, ctx, db.Pool, true)
 	assertNoOtherPublicTables(t, ctx, db.Pool)
 	var email string

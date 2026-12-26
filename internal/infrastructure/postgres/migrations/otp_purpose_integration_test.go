@@ -59,7 +59,7 @@ func TestOTPPurposeMigrationAppliesAndRollsBack(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reapply 023 and 024: %v", err)
 	}
-	assertAppliedVersions(t, results, 23, 24, 25)
+	assertAppliedVersions(t, results, 23, 24, 25, 26)
 
 	var purpose string
 	if err := db.Pool.QueryRow(ctx, `SELECT purpose FROM otp_challenges WHERE id = 'e1000000-0000-0000-0000-000000000001'`).Scan(&purpose); err != nil {
