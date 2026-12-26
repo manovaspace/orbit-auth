@@ -19,7 +19,7 @@ import (
 // the expected version. Tables are back in public afterwards.
 func rollBackIdentityConstraints(t *testing.T, ctx context.Context, m *Migrator) {
 	t.Helper()
-	for _, want := range []int64{25, 24, 23, 22, 21, 20, 19} {
+	for _, want := range []int64{26, 25, 24, 23, 22, 21, 20, 19} {
 		result, err := m.Down(ctx)
 		if err != nil {
 			t.Fatalf("down %d: %v", want, err)
@@ -132,7 +132,7 @@ func TestIdentityConstraintMigrationsRollBackAndReapply(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reapply 019 to 024: %v", err)
 	}
-	assertAppliedVersions(t, results, 19, 20, 21, 22, 23, 24, 25)
+	assertAppliedVersions(t, results, 19, 20, 21, 22, 23, 24, 25, 26)
 	if !indexExists(t, ctx, db.Pool, "identity", "users_email_lower_key") ||
 		!indexExists(t, ctx, db.Pool, "identity", "refresh_tokens_token_hash_key") ||
 		indexExists(t, ctx, db.Pool, "identity", "users_mobile_idx") {
