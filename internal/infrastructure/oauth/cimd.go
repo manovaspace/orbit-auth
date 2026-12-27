@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -30,6 +31,7 @@ const (
 type ClientConfig struct {
 	ClientID         string   `json:"client_id"`
 	Name             string   `json:"name"`
+	ClientName       string   `json:"client_name,omitempty"`
 	RedirectURIs     []string `json:"redirect_uris"`
 	ClientSecretHash string   `json:"client_secret_hash,omitempty"`
 }
@@ -55,10 +57,11 @@ type cachedClient struct {
 }
 
 type cimdDocument struct {
-	ClientID                string   `json:"client_id"`
-	ClientName              string   `json:"client_name"`
-	RedirectURIs            []string `json:"redirect_uris"`
-	TokenEndpointAuthMethod string   `json:"token_endpoint_auth_method"`
+	ClientID                          string   `json:"client_id"`
+	ClientName                        string   `json:"client_name"`
+	RedirectURIs                      []string `json:"redirect_uris"`
+	TokenEndpointAuthMethod           string   `json:"token_endpoint_auth_method"`
+	TokenEndpointAuthMethodsSupported []string `json:"token_endpoint_auth_methods_supported"`
 }
 
 // NewClientResolver builds a ClientResolver with SSRF-guarded HTTP defaults.
@@ -69,9 +72,13 @@ func NewClientResolver(predefined []ClientConfig, store domain.OAuthServerStore,
 		if id == "" {
 			continue
 		}
+		name := strings.TrimSpace(cfg.Name)
+		if name == "" {
+			name = strings.TrimSpace(cfg.ClientName)
+		}
 		byID[id] = domain.OAuthClient{
 			ClientID:         id,
-			Name:             strings.TrimSpace(cfg.Name),
+			Name:             name,
 			RedirectURIs:     append([]string(nil), cfg.RedirectURIs...),
 			ClientSecretHash: strings.TrimSpace(cfg.ClientSecretHash),
 			IsPublic:         strings.TrimSpace(cfg.ClientSecretHash) == "",
@@ -106,6 +113,13 @@ func (r *ClientResolver) ResolveClient(ctx context.Context, clientID string) (do
 		return domain.OAuthClient{}, domain.ErrOAuthClientNotFound
 	}
 	return r.fetchCIMD(ctx, trimmed)
+}
+
+func allowsPublicCIMDAuth(doc cimdDocument) bool {
+	if doc.TokenEndpointAuthMethod == "none" || slices.Contains(doc.TokenEndpointAuthMethodsSupported, "none") {
+		return true
+	}
+	return doc.TokenEndpointAuthMethod == "" && len(doc.TokenEndpointAuthMethodsSupported) == 0
 }
 
 func isHTTPSClientID(clientID string) bool {
@@ -157,7 +171,7 @@ func (r *ClientResolver) fetchCIMD(ctx context.Context, clientURL string) (domai
 	if doc.ClientID != clientURL || len(doc.RedirectURIs) == 0 {
 		return domain.OAuthClient{}, domain.ErrOAuthClientNotFound
 	}
-	if doc.TokenEndpointAuthMethod != "" && doc.TokenEndpointAuthMethod != "none" {
+	if !allowsPublicCIMDAuth(doc) {
 		return domain.OAuthClient{}, domain.ErrOAuthClientNotFound
 	}
 	name := strings.TrimSpace(doc.ClientName)
