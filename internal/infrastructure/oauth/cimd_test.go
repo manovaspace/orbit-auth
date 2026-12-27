@@ -52,6 +52,67 @@ func TestResolvePredefinedAndCIMD(t *testing.T) {
 	}
 }
 
+func TestResolveCIMDAuthMethods(t *testing.T) {
+	var srv *httptest.Server
+	docs := map[string]cimdDocument{}
+	srv = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		doc, ok := docs[r.URL.Path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(doc)
+	}))
+	defer srv.Close()
+
+	// ChatGPT publishes private_key_jwt as primary and lists "none" as supported.
+	docs["/chatgpt.json"] = cimdDocument{
+		ClientID:                          srv.URL + "/chatgpt.json",
+		ClientName:                        "ChatGPT",
+		RedirectURIs:                      []string{"https://chatgpt.com/connector_platform_oauth_redirect"},
+		TokenEndpointAuthMethod:           "private_key_jwt",
+		TokenEndpointAuthMethodsSupported: []string{"none", "private_key_jwt"},
+	}
+	docs["/confidential.json"] = cimdDocument{
+		ClientID:                srv.URL + "/confidential.json",
+		ClientName:              "Confidential",
+		RedirectURIs:            []string{"https://client.example/callback"},
+		TokenEndpointAuthMethod: "private_key_jwt",
+	}
+	docs["/supported-confidential.json"] = cimdDocument{
+		ClientID:                          srv.URL + "/supported-confidential.json",
+		ClientName:                        "SupportedConfidential",
+		RedirectURIs:                      []string{"https://client.example/callback"},
+		TokenEndpointAuthMethodsSupported: []string{"private_key_jwt"},
+	}
+
+	resolver := NewClientResolver([]ClientConfig{
+		{
+			ClientID:     "chatgpt-mcp",
+			ClientName:   "ChatGPT",
+			RedirectURIs: []string{"https://chatgpt.com/connector_platform_oauth_redirect"},
+		},
+	}, nil, true)
+	resolver.HTTPClient = srv.Client()
+
+	gotPredefined, err := resolver.ResolveClient(context.Background(), "chatgpt-mcp")
+	if err != nil || gotPredefined.Name != "ChatGPT" {
+		t.Fatalf("ResolveClient(chatgpt-mcp) = %+v, %v, want Name=ChatGPT", gotPredefined, err)
+	}
+
+	gotChatGPT, err := resolver.ResolveClient(context.Background(), srv.URL+"/chatgpt.json")
+	if err != nil || gotChatGPT.Name != "ChatGPT" || gotChatGPT.Source != "cimd" || !gotChatGPT.IsPublic {
+		t.Fatalf("ResolveClient(chatgpt CIMD) = %+v, %v", gotChatGPT, err)
+	}
+
+	if _, err := resolver.ResolveClient(context.Background(), srv.URL+"/confidential.json"); !errors.Is(err, domain.ErrOAuthClientNotFound) {
+		t.Fatalf("confidential CIMD got %v, want ErrOAuthClientNotFound", err)
+	}
+	if _, err := resolver.ResolveClient(context.Background(), srv.URL+"/supported-confidential.json"); !errors.Is(err, domain.ErrOAuthClientNotFound) {
+		t.Fatalf("supported-confidential CIMD got %v, want ErrOAuthClientNotFound", err)
+	}
+}
+
 func TestIsBlockedAddr(t *testing.T) {
 	blocked := []string{"127.0.0.1", "::1", "10.0.0.5", "172.18.0.1", "192.168.1.1", "169.254.169.254", "0.0.0.0"}
 	for _, raw := range blocked {
