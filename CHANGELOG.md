@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.1](https://github.com/manovaspace/orbit-auth/compare/v0.16.0...v0.16.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **oauth:** accept CIMD clients listing none in supported auth methods ([#150](https://github.com/manovaspace/orbit-auth/issues/150)) ([12b8e97](https://github.com/manovaspace/orbit-auth/commit/12b8e973e2f4fdd2bc72c888825644ed2a5cbcbe))
+
 ## [0.16.0](https://github.com/manovaspace/orbit-auth/compare/v0.15.0...v0.16.0) (2026-12-26)
 
 
